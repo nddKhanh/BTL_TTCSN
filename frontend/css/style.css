@@ -360,6 +360,12 @@ body {
   font-size: 14px;
 }
 
+.footer-note {
+  margin-top: 6px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
 .toast-container {
   position: fixed;
   top: 82px;
