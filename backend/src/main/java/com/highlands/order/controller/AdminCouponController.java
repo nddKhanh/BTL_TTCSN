@@ -6,7 +6,15 @@ import com.highlands.order.dto.CouponResponse;
 import com.highlands.order.service.CouponService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
@@ -14,33 +22,37 @@ import java.util.List;
 @RequestMapping("/api/v1/admin/coupons")
 public class AdminCouponController {
 
-    private final CouponService couponService;
+    private final CouponService service;
 
-    public AdminCouponController(CouponService couponService) {
-        this.couponService = couponService;
+    public AdminCouponController(CouponService service) {
+        this.service = service;
     }
 
     @GetMapping
-    public ApiResponse<List<CouponResponse>> getAllCoupons() {
-        return ApiResponse.success(couponService.getAllCoupons());
+    public ResponseEntity<ApiResponse<List<CouponResponse>>> fetchAll() {
+        List<CouponResponse> coupons = service.getAllCoupons();
+        return ResponseEntity.ok(ApiResponse.success(coupons));
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<CouponResponse> createCoupon(@Valid @RequestBody CouponRequest request) {
-        CouponResponse created = couponService.createCoupon(request);
-        return ApiResponse.success("Tạo mã giảm giá thành công", created);
+    public ResponseEntity<ApiResponse<CouponResponse>> add(@Valid @RequestBody CouponRequest payload) {
+        CouponResponse result = service.createCoupon(payload);
+        ApiResponse<CouponResponse> body = ApiResponse.success("Tạo mã giảm giá thành công", result);
+        return ResponseEntity.status(HttpStatus.CREATED).body(body);
     }
 
     @PutMapping("/{id}")
-    public ApiResponse<CouponResponse> updateCoupon(@PathVariable Long id, @Valid @RequestBody CouponRequest request) {
-        CouponResponse updated = couponService.updateCoupon(id, request);
-        return ApiResponse.success("Cập nhật mã giảm giá thành công", updated);
+    public ResponseEntity<ApiResponse<CouponResponse>> edit(
+            @PathVariable("id") Long couponId,
+            @Valid @RequestBody CouponRequest payload) {
+        CouponResponse result = service.updateCoupon(couponId, payload);
+        ApiResponse<CouponResponse> body = ApiResponse.success("Cập nhật mã giảm giá thành công", result);
+        return ResponseEntity.ok(body);
     }
 
     @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteCoupon(@PathVariable Long id) {
-        couponService.deleteCoupon(id);
+    public ResponseEntity<Void> remove(@PathVariable("id") Long couponId) {
+        service.deleteCoupon(couponId);
+        return ResponseEntity.noContent().build();
     }
 }
