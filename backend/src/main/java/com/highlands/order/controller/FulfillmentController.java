@@ -7,8 +7,12 @@ import com.highlands.order.dto.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,28 +20,25 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/orders/{orderId}/fulfillment")
 @SecurityRequirement(name = "bearerAuth")
+@RequiredArgsConstructor
+@Validated
 public class FulfillmentController {
 
-    private final FulfillmentApplicationService fulfillment;
-    private final WorkflowActorResolver actors;
-
-    public FulfillmentController(FulfillmentApplicationService fulfillment, WorkflowActorResolver actors) {
-        this.fulfillment = fulfillment;
-        this.actors = actors;
-    }
+    private final FulfillmentApplicationService fulfillmentService;
+    private final WorkflowActorResolver actorResolver;
 
     @PostMapping("/actions/{action}")
     @Operation(summary = "Thực hiện action chuẩn bị và giao hàng")
     public ApiResponse<OrderResponse> execute(
-            @PathVariable Long orderId,
-            @PathVariable String action,
+            @PathVariable @Positive(message = "ID đơn hàng phải là số dương") Long orderId,
+            @PathVariable @NotBlank(message = "Tên hành động không được để trống") String action,
             @Valid @RequestBody WorkflowActionRequest request,
             @AuthenticationPrincipal UserDetails user
     ) {
-        OrderResponse result = fulfillment.execute(
+        var result = fulfillmentService.execute(
                 orderId,
                 FulfillmentAction.fromApiName(action),
-                actors.resolve(user),
+                actorResolver.resolve(user),
                 request.reason(),
                 request.requestId(),
                 request.expectedVersion()
@@ -46,10 +47,11 @@ public class FulfillmentController {
     }
 
     @GetMapping("/history")
+    @Operation(summary = "Lấy lịch sử xử lý và giao hàng của đơn")
     public ApiResponse<List<WorkflowHistoryResponse>> history(
-            @PathVariable Long orderId,
+            @PathVariable @Positive(message = "ID đơn hàng phải là số dương") Long orderId,
             @AuthenticationPrincipal UserDetails user
     ) {
-        return ApiResponse.success(fulfillment.history(orderId, actors.resolve(user)));
+        return ApiResponse.success(fulfillmentService.history(orderId, actorResolver.resolve(user)));
     }
 }
