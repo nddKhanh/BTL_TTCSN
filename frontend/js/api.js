@@ -9,8 +9,12 @@ function getAuthToken() {
 }
 
 function getAuthUser() {
-  const user = localStorage.getItem('authUser');
-  return user ? JSON.parse(user) : null;
+  try {
+    const user = localStorage.getItem('authUser');
+    return user ? JSON.parse(user) : null;
+  } catch (_) {
+    return null;
+  }
 }
 
 function setAuth(token, user, refreshToken = null) {
@@ -30,8 +34,11 @@ function clearAuth() {
 
 async function readApiResult(response) {
   if (response.status === 204) return { success: true, data: null };
-  try { return await response.json(); }
-  catch (_) { throw new Error('Phản hồi máy chủ không hợp lệ'); }
+  try {
+    return await response.json();
+  } catch (_) {
+    throw new Error('Phản hồi máy chủ không hợp lệ');
+  }
 }
 
 async function refreshAuth() {
@@ -43,13 +50,14 @@ async function refreshAuth() {
     refreshInFlight = (async () => {
       try {
         const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ refreshToken })
         });
         const result = await readApiResult(response);
-        if (!response.ok || !result.success || !result.data?.accessToken || !result.data?.refreshToken)
+        if (!response.ok || !result.success || !result.data?.accessToken || !result.data?.refreshToken) {
           throw new Error('Phiên đăng nhập đã hết hạn');
-        // A logout or a new login must never be overwritten by an older refresh.
+        }
         if (authRevision !== revision || localStorage.getItem('refreshToken') !== refreshToken) return false;
         setAuth(result.data.accessToken, result.data.user, result.data.refreshToken);
         lastRefresh = { from: accessToken, to: result.data.accessToken };
@@ -69,7 +77,8 @@ async function logout() {
   if (refreshToken) {
     try {
       await fetch(`${API_BASE_URL}/auth/logout`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken })
       });
     } catch (_) { /* local logout must always succeed */ }
@@ -82,8 +91,6 @@ async function fetchAPI(endpoint, options = {}, retried = false) {
     const token = getAuthToken();
     const headers = { ...options.headers };
 
-    // GET requests should stay CORS-simple. Sending application/json without
-    // a request body forces an unnecessary preflight in some browsers.
     if (options.body != null) {
       headers['Content-Type'] = 'application/json';
     }
@@ -100,9 +107,9 @@ async function fetchAPI(endpoint, options = {}, retried = false) {
     const result = await readApiResult(response);
     const publicAuth = /^\/auth\/(?:login|register|refresh|forgot-password|reset-password|verify-email|resend-verification)(?:[/?]|$)/.test(endpoint);
     if (response.status === 401 && !retried && !publicAuth && localStorage.getItem('refreshToken')) {
-      // A delayed 401 may arrive after another request has already rotated the token.
-      if ((lastRefresh?.from === token && lastRefresh.to === getAuthToken()) || await refreshAuth())
+      if ((lastRefresh?.from === token && lastRefresh.to === getAuthToken()) || await refreshAuth()) {
         return fetchAPI(endpoint, options, true);
+      }
     }
     if (!response.ok || !result.success) {
       throw new Error(result.message || 'Có lỗi xảy ra!');
@@ -115,14 +122,17 @@ async function fetchAPI(endpoint, options = {}, retried = false) {
 }
 
 async function logoutAll() {
-  await fetchAPI('/auth/logout-all', { method: 'POST' });
-  clearAuth();
-  window.location.href = 'login.html';
+  try {
+    await fetchAPI('/auth/logout-all', { method: 'POST' });
+  } finally {
+    clearAuth();
+    window.location.href = 'login.html';
+  }
 }
 
 // Global Currency Formatter for VND
 function formatVND(amount) {
-  return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+  return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount || 0);
 }
 
 function escapeHtml(value) {
@@ -173,7 +183,7 @@ function renderHeaderAuth() {
     authDiv.innerHTML = `
       <a href="my-orders.html" class="nav-link" style="color:var(--primary-red); font-weight:bold;">📦 Đơn của tôi</a>
       ${isAdmin ? '<a href="admin.html" class="nav-link" style="color:darkblue; font-weight:bold;">⚙️ Admin</a>' : ''}
-      <span style="font-size:14px; font-weight:600; color:#333;">👤 ${user.fullName}</span>
+      <span style="font-size:14px; font-weight:600; color:#333;">👤 ${escapeHtml(user.fullName)}</span>
       <button onclick="logout()" style="background:none; border:1px solid #ccc; padding:4px 10px; border-radius:4px; cursor:pointer; font-size:13px;">Đăng xuất</button>
     `;
   } else {

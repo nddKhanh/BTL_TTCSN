@@ -1,5 +1,6 @@
 let categoriesCache = [];
 let couponsCache = [];
+let toppingsCache = [];
 let adminOrdersCache = [];
 const productPaging = { page: 0, size: 20, totalPages: 0, totalElements: 0, loading: false, requestId: 0 };
 
@@ -20,20 +21,27 @@ function switchTab(tabId, btn) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
 
-  btn.classList.add('active');
-  document.getElementById(tabId).classList.add('active');
+  if (btn) btn.classList.add('active');
+  const targetTab = document.getElementById(tabId);
+  if (targetTab) targetTab.classList.add('active');
 
-  if (tabId === 'dashboardTab') loadAdminDashboard();
-  if (tabId === 'ordersTab') loadAdminOrders();
-  if (tabId === 'couponsTab') loadAdminCoupons();
-  if (tabId === 'productsTab') loadAdminProducts();
-  if (tabId === 'categoriesTab') loadAdminCategories();
-  if (tabId === 'toppingsTab') loadAdminToppings();
+  const tabLoaders = {
+    dashboardTab: loadAdminDashboard,
+    ordersTab: loadAdminOrders,
+    couponsTab: loadAdminCoupons,
+    productsTab: () => loadAdminProducts(0),
+    categoriesTab: loadAdminCategories,
+    toppingsTab: loadAdminToppings
+  };
+
+  if (tabLoaders[tabId]) {
+    tabLoaders[tabId]();
+  }
 }
 
 async function loadCategoriesCache() {
   try {
-    categoriesCache = await fetchAPI('/categories');
+    categoriesCache = (await fetchAPI('/categories')) || [];
   } catch (err) {
     categoriesCache = [];
   }
@@ -47,8 +55,8 @@ async function loadAdminDashboard() {
 
     document.getElementById('statRevenue').textContent = formatVND(stats.totalRevenue || 0);
     document.getElementById('statOrdersCount').textContent = stats.totalOrders || 0;
-    document.getElementById('statOrdersBreakdown').textContent = 
-      `Chờ: ${stats.pendingOrders || 0} | Xử lý: ${stats.completedOrders || 0} | Hủy: ${stats.cancelledOrders || 0}`;
+    document.getElementById('statOrdersBreakdown').textContent =
+        `Chờ: ${stats.pendingOrders || 0} | Xử lý: ${stats.completedOrders || 0} | Hủy: ${stats.cancelledOrders || 0}`;
     document.getElementById('statProductsCount').textContent = stats.totalProducts || 0;
     document.getElementById('statUsersCount').textContent = stats.totalUsers || 0;
 
@@ -77,9 +85,9 @@ async function loadAdminDashboard() {
       const dateStr = new Date(o.createdAt).toLocaleString('vi-VN');
       html += `
         <tr>
-          <td><strong>${o.orderCode}</strong><br><small style="color:gray">${dateStr}</small></td>
-          <td>${o.customerName}</td>
-          <td>${o.customerPhone}</td>
+          <td><strong>${escapeHtml(o.orderCode)}</strong><br><small style="color:gray">${escapeHtml(dateStr)}</small></td>
+          <td>${escapeHtml(o.customerName)}</td>
+          <td>${escapeHtml(o.customerPhone)}</td>
           <td style="color:var(--primary-red); font-weight:bold;">${formatVND(o.totalAmount)}</td>
           <td>${getWorkflowStatus(o)}</td>
         </tr>
@@ -91,7 +99,7 @@ async function loadAdminDashboard() {
   } catch (err) {
     console.error('Lỗi nạp thống kê:', err);
     if (recentOrdersContainer) {
-      recentOrdersContainer.innerHTML = `<p style="color:red; padding:20px;">Không thể tải dữ liệu báo cáo: ${err.message}</p>`;
+      recentOrdersContainer.innerHTML = `<p style="color:red; padding:20px;">Không thể tải dữ liệu báo cáo: ${escapeHtml(err.message)}</p>`;
     }
   }
 }
@@ -116,7 +124,7 @@ async function loadAdminOrders() {
     const orders = await fetchAPI(endpoint);
     adminOrdersCache = orders || [];
 
-    if (!orders || orders.length === 0) {
+    if (adminOrdersCache.length === 0) {
       container.innerHTML = '<p style="padding:20px;">Chưa có đơn hàng nào.</p>';
       return;
     }
@@ -138,15 +146,17 @@ async function loadAdminOrders() {
         <tbody>
     `;
 
-    orders.forEach(o => {
+    adminOrdersCache.forEach(o => {
       const dateStr = new Date(o.createdAt).toLocaleString('vi-VN');
-      const discountText = o.couponCode ? `${o.couponCode} (-${formatVND(o.discountAmount || 0)})` : 'Không';
+      const discountText = o.couponCode
+          ? `${escapeHtml(o.couponCode)} (-${formatVND(o.discountAmount || 0)})`
+          : 'Không';
 
       html += `
         <tr>
-          <td><strong>${o.orderCode}</strong><br><small style="color:gray">${dateStr}</small></td>
-          <td>${o.customerName}</td>
-          <td>${o.customerPhone}<br><small>${o.deliveryAddress}</small></td>
+          <td><strong>${escapeHtml(o.orderCode)}</strong><br><small style="color:gray">${escapeHtml(dateStr)}</small></td>
+          <td>${escapeHtml(o.customerName)}</td>
+          <td>${escapeHtml(o.customerPhone)}<br><small>${escapeHtml(o.deliveryAddress)}</small></td>
           <td><button class="action-btn btn-edit" onclick="openOrderDetail(${o.id})">Xem món</button></td>
           <td style="font-size:12px; color:green;">${discountText}</td>
           <td style="color:var(--primary-red); font-weight:bold;">${formatVND(o.totalAmount)}</td>
@@ -159,7 +169,7 @@ async function loadAdminOrders() {
     html += '</tbody></table>';
     container.innerHTML = html;
   } catch (err) {
-    container.innerHTML = `<p style="color:red; padding:20px;">Lỗi nạp đơn hàng: ${err.message}</p>`;
+    container.innerHTML = `<p style="color:red; padding:20px;">Lỗi nạp đơn hàng: ${escapeHtml(err.message)}</p>`;
   }
 }
 
@@ -242,8 +252,8 @@ function getApprovalBadge(status, workflowState) {
   };
   const normalizedState = workflowState ? String(workflowState) : '';
   const stateDetail = normalizedState && normalizedState.toUpperCase() !== status
-    ? ` · ${humanizeWorkflowName(normalizedState)}`
-    : '';
+      ? ` · ${humanizeWorkflowName(normalizedState)}`
+      : '';
   return `<span class="badge-hidden">Duyệt: ${escapeHtml((map[status] || status || 'Chưa có') + stateDetail)}</span>`;
 }
 
@@ -260,20 +270,20 @@ function getFulfillmentBadge(status) {
 
 function renderOrderActions(order) {
   const approvalSource = Array.isArray(order.availableApprovalActionMetadata)
-      && order.availableApprovalActionMetadata.length > 0
-    ? order.availableApprovalActionMetadata
-    : (order.availableApprovalActions || []);
+  && order.availableApprovalActionMetadata.length > 0
+      ? order.availableApprovalActionMetadata
+      : (order.availableApprovalActions || []);
   const approval = approvalSource.map(action => workflowActionButton(
-    order.id,
-    'approval',
-    action,
-    order.approvalVersion
+      order.id,
+      'approval',
+      action,
+      order.approvalVersion
   ));
   const fulfillment = (order.availableFulfillmentActions || []).map(action => workflowActionButton(
-    order.id,
-    'fulfillment',
-    action,
-    order.version
+      order.id,
+      'fulfillment',
+      action,
+      order.version
   ));
   return [...approval, ...fulfillment].join(' ') || '<span style="color:var(--text-muted);">Không có action</span>';
 }
@@ -293,8 +303,8 @@ function workflowActionButton(orderId, workflow, action, version) {
   if (!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(actionName)) return '';
   const label = metadata.label || labels[actionName] || humanizeWorkflowName(actionName);
   const reasonRequired = Boolean(metadata.reasonRequired)
-    || actionName === 'reject'
-    || actionName === 'cancel';
+      || actionName === 'reject'
+      || actionName === 'cancel';
   const danger = actionName === 'reject' || actionName === 'cancel' ? ' btn-danger' : '';
   return `<button class="action-btn${danger}" onclick="executeOrderAction(${orderId}, '${workflow}', '${actionName}', ${version}, ${reasonRequired})">${escapeHtml(label)}</button>`;
 }
@@ -320,8 +330,7 @@ async function executeOrderAction(orderId, workflow, action, expectedVersion, re
       })
     });
     showToast('Đã cập nhật đơn hàng');
-    await loadAdminOrders();
-    await loadAdminDashboard();
+    await Promise.all([loadAdminOrders(), loadAdminDashboard()]);
   } catch (error) {
     showToast(error.message, 'error');
     await loadAdminOrders();
@@ -340,7 +349,7 @@ function renderWorkflowHistory(title, entries) {
   const items = entries.map(entry => `
     <li>${escapeHtml(entry.action)} · ${escapeHtml(entry.actorId)} · ${new Date(entry.createdAt).toLocaleString('vi-VN')}${entry.reason ? ` · ${escapeHtml(entry.reason)}` : ''}</li>
   `).join('');
-  return `<details><summary>${title}</summary><ul style="padding-left:20px;">${items}</ul></details>`;
+  return `<details><summary>${escapeHtml(title)}</summary><ul style="padding-left:20px;">${items}</ul></details>`;
 }
 
 // ---------------- 2. COUPONS MANAGEMENT ----------------
@@ -349,9 +358,9 @@ async function loadAdminCoupons() {
   if (!container) return;
 
   try {
-    couponsCache = await fetchAPI('/admin/coupons');
+    couponsCache = (await fetchAPI('/admin/coupons')) || [];
 
-    if (!couponsCache || couponsCache.length === 0) {
+    if (couponsCache.length === 0) {
       container.innerHTML = '<p style="padding:20px;">Chưa có mã giảm giá nào.</p>';
       return;
     }
@@ -381,7 +390,7 @@ async function loadAdminCoupons() {
 
       html += `
         <tr>
-          <td><strong>${c.code}</strong></td>
+          <td><strong>${escapeHtml(c.code)}</strong></td>
           <td>${typeText}</td>
           <td style="color:var(--primary-red); font-weight:bold;">${valText}</td>
           <td>${minOrderText}</td>
@@ -398,7 +407,7 @@ async function loadAdminCoupons() {
     html += '</tbody></table>';
     container.innerHTML = html;
   } catch (err) {
-    container.innerHTML = `<p style="color:red; padding:20px;">Lỗi nạp danh sách mã giảm giá: ${err.message}</p>`;
+    container.innerHTML = `<p style="color:red; padding:20px;">Lỗi nạp danh sách mã giảm giá: ${escapeHtml(err.message)}</p>`;
   }
 }
 
@@ -429,19 +438,11 @@ function editCoupon(id) {
 async function deleteCoupon(id) {
   if (!confirm('Bạn có chắc chắn muốn xóa mã giảm giá này?')) return;
   try {
-    const token = getAuthToken();
-    const res = await fetch(`${API_BASE_URL}/admin/coupons/${id}`, {
-      method: 'DELETE',
-      headers: { 'Authorization': `Bearer ${token}` }
-    });
-    if (res.ok || res.status === 204) {
-      alert('Xóa mã giảm giá thành công!');
-      await loadAdminCoupons();
-    } else {
-      alert('Không thể xóa mã giảm giá!');
-    }
+    await deleteResource(`/admin/coupons/${id}`);
+    showToast('Xóa mã giảm giá thành công!');
+    await loadAdminCoupons();
   } catch (err) {
-    alert('Lỗi: ' + err.message);
+    showToast(err.message || 'Không thể xóa mã giảm giá!', 'error');
   }
 }
 
@@ -453,7 +454,7 @@ function renderProductPager() {
   if (previous) previous.disabled = productPaging.loading || productPaging.page === 0;
   if (next) next.disabled = productPaging.loading || productPaging.page + 1 >= productPaging.totalPages;
   if (status) status.textContent = productPaging.loading ? 'Đang tải sản phẩm...'
-    : `Trang ${productPaging.page + 1} / ${Math.max(1, productPaging.totalPages)} (${productPaging.totalElements} sản phẩm)`;
+      : `Trang ${productPaging.page + 1} / ${Math.max(1, productPaging.totalPages)} (${productPaging.totalElements} sản phẩm)`;
 }
 
 function changeAdminProductPage(delta) {
@@ -542,7 +543,7 @@ async function loadAdminProducts(requestedPage = productPaging.page) {
 async function openProductModal(prod = null) {
   await loadCategoriesCache();
   const select = document.getElementById('prodCategory');
-  select.innerHTML = categoriesCache.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  select.innerHTML = categoriesCache.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
 
   if (prod) {
     document.getElementById('productModalTitle').textContent = 'Chỉnh Sửa Sản Phẩm';
@@ -568,18 +569,18 @@ async function editProduct(id) {
     const prod = await fetchAPI(`/products/${id}`);
     openProductModal(prod);
   } catch (err) {
-    alert('Không thể tải sản phẩm: ' + err.message);
+    showToast('Không thể tải sản phẩm: ' + err.message, 'error');
   }
 }
 
 async function toggleHideProduct(id) {
   if (!confirm('Bạn có chắc muốn đổi trạng thái ẩn/hiển thị món này?')) return;
   try {
-    await fetchAPI(`/admin/products/${id}`, { method: 'DELETE' });
-    alert('Đã cập nhật trạng thái sản phẩm!');
+    await deleteResource(`/admin/products/${id}`);
+    showToast('Đã cập nhật trạng thái sản phẩm!');
     await loadAdminProducts();
   } catch (err) {
-    alert('Lỗi: ' + err.message);
+    showToast('Lỗi: ' + err.message, 'error');
   }
 }
 
@@ -589,9 +590,9 @@ async function loadAdminCategories() {
   if (!container) return;
 
   try {
-    const categories = await fetchAPI('/categories');
+    categoriesCache = (await fetchAPI('/categories')) || [];
 
-    if (!categories || categories.length === 0) {
+    if (categoriesCache.length === 0) {
       container.innerHTML = '<p style="padding:20px;">Chưa có danh mục nào.</p>';
       return;
     }
@@ -609,14 +610,14 @@ async function loadAdminCategories() {
         <tbody>
     `;
 
-    categories.forEach(c => {
+    categoriesCache.forEach(c => {
       html += `
         <tr>
           <td>${c.id}</td>
-          <td><strong>${c.code}</strong></td>
-          <td>${c.name}</td>
+          <td><strong>${escapeHtml(c.code)}</strong></td>
+          <td>${escapeHtml(c.name)}</td>
           <td>
-            <button class="action-btn btn-edit" onclick="editCategory(${c.id}, '${c.code}', '${c.name}', '${c.imageUrl || ''}')">✏️ Sửa</button>
+            <button class="action-btn btn-edit" onclick="editCategory(${c.id})">✏️ Sửa</button>
             <button class="action-btn btn-danger" onclick="deleteCategory(${c.id})">🗑️ Xóa</button>
           </td>
         </tr>
@@ -626,7 +627,7 @@ async function loadAdminCategories() {
     html += '</tbody></table>';
     container.innerHTML = html;
   } catch (err) {
-    container.innerHTML = `<p style="color:red; padding:20px;">Lỗi nạp danh mục: ${err.message}</p>`;
+    container.innerHTML = `<p style="color:red; padding:20px;">Lỗi nạp danh mục: ${escapeHtml(err.message)}</p>`;
   }
 }
 
@@ -645,27 +646,19 @@ function openCategoryModal(cat = null) {
   document.getElementById('categoryFormModal').classList.add('active');
 }
 
-function editCategory(id, code, name, imageUrl) {
-  openCategoryModal({ id, code, name, imageUrl });
+function editCategory(id) {
+  const category = categoriesCache.find(c => c.id === id);
+  if (category) openCategoryModal(category);
 }
 
 async function deleteCategory(id) {
   if (!confirm('Bạn có chắc muốn xóa danh mục này?')) return;
   try {
-    const token = getAuthToken();
-    const res = await fetch(`${API_BASE_URL}/admin/categories/${id}`, {
-      method: 'DELETE',
-      headers: { 'Authorization': `Bearer ${token}` }
-    });
-    if (res.ok || res.status === 204) {
-      alert('Xóa danh mục thành công!');
-      await loadAdminCategories();
-    } else {
-      const data = await res.json();
-      alert('Không thể xóa: ' + (data.message || 'Danh mục đang chứa sản phẩm!'));
-    }
+    await deleteResource(`/admin/categories/${id}`, 'Danh mục đang chứa sản phẩm!');
+    showToast('Xóa danh mục thành công!');
+    await loadAdminCategories();
   } catch (err) {
-    alert('Lỗi xóa danh mục: ' + err.message);
+    showToast('Không thể xóa: ' + err.message, 'error');
   }
 }
 
@@ -675,9 +668,9 @@ async function loadAdminToppings() {
   if (!container) return;
 
   try {
-    const toppings = await fetchAPI('/toppings');
+    toppingsCache = (await fetchAPI('/toppings')) || [];
 
-    if (!toppings || toppings.length === 0) {
+    if (toppingsCache.length === 0) {
       container.innerHTML = '<p style="padding:20px;">Chưa có topping nào.</p>';
       return;
     }
@@ -695,14 +688,14 @@ async function loadAdminToppings() {
         <tbody>
     `;
 
-    toppings.forEach(t => {
+    toppingsCache.forEach(t => {
       html += `
         <tr>
           <td>${t.id}</td>
-          <td><strong>${t.name}</strong></td>
+          <td><strong>${escapeHtml(t.name)}</strong></td>
           <td style="color:var(--primary-red); font-weight:bold;">${formatVND(t.price)}</td>
           <td>
-            <button class="action-btn btn-edit" onclick="editTopping(${t.id}, '${t.name}', ${t.price})">✏️ Sửa</button>
+            <button class="action-btn btn-edit" onclick="editTopping(${t.id})">✏️ Sửa</button>
             <button class="action-btn btn-danger" onclick="deleteTopping(${t.id})">🗑️ Xóa</button>
           </td>
         </tr>
@@ -712,7 +705,7 @@ async function loadAdminToppings() {
     html += '</tbody></table>';
     container.innerHTML = html;
   } catch (err) {
-    container.innerHTML = `<p style="color:red; padding:20px;">Lỗi nạp topping: ${err.message}</p>`;
+    container.innerHTML = `<p style="color:red; padding:20px;">Lỗi nạp topping: ${escapeHtml(err.message)}</p>`;
   }
 }
 
@@ -730,143 +723,179 @@ function openToppingModal(top = null) {
   document.getElementById('toppingFormModal').classList.add('active');
 }
 
-function editTopping(id, name, price) {
-  openToppingModal({ id, name, price });
+function editTopping(id) {
+  const topping = toppingsCache.find(t => t.id === id);
+  if (topping) openToppingModal(topping);
 }
 
 async function deleteTopping(id) {
   if (!confirm('Bạn có chắc muốn xóa topping này?')) return;
   try {
-    const token = getAuthToken();
-    const res = await fetch(`${API_BASE_URL}/admin/toppings/${id}`, {
-      method: 'DELETE',
-      headers: { 'Authorization': `Bearer ${token}` }
-    });
-    if (res.ok || res.status === 204) {
-      alert('Xóa topping thành công!');
-      await loadAdminToppings();
-    } else {
-      alert('Không thể xóa topping!');
-    }
+    await deleteResource(`/admin/toppings/${id}`);
+    showToast('Xóa topping thành công!');
+    await loadAdminToppings();
   } catch (err) {
-    alert('Lỗi: ' + err.message);
+    showToast(err.message || 'Không thể xóa topping!', 'error');
   }
+}
+
+// ---------------- HELPERS & SETUP FORMS ----------------
+async function deleteResource(path, fallbackError = 'Thao tác xóa thất bại!') {
+  const token = getAuthToken();
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    method: 'DELETE',
+    headers: { 'Authorization': `Bearer ${token}` }
+  });
+  if (res.ok || res.status === 204) return;
+
+  let errorMsg = fallbackError;
+  try {
+    const data = await res.json();
+    if (data && data.message) errorMsg = data.message;
+  } catch (_) {}
+  throw new Error(errorMsg);
 }
 
 function closeAdminModal(modalId) {
   document.getElementById(modalId).classList.remove('active');
 }
 
-// ---------------- SETUP FORMS ----------------
+async function handleFormSubmit(form, submitFn) {
+  const submitBtn = form.querySelector('button[type="submit"]');
+  if (submitBtn) submitBtn.disabled = true;
+  try {
+    await submitFn();
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
+}
+
 function setupFormListeners() {
   // Coupon Submit
   const couponForm = document.getElementById('couponForm');
   if (couponForm) {
-    couponForm.addEventListener('submit', async (e) => {
+    couponForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const id = document.getElementById('couponId').value;
-      const minOrderVal = document.getElementById('couponMinOrder').value;
-      const maxDiscountVal = document.getElementById('couponMaxDiscount').value;
+      handleFormSubmit(couponForm, async () => {
+        const id = document.getElementById('couponId').value;
+        const minOrderVal = document.getElementById('couponMinOrder').value;
+        const maxDiscountVal = document.getElementById('couponMaxDiscount').value;
 
-      const payload = {
-        code: document.getElementById('couponCode').value.trim().toUpperCase(),
-        discountType: document.getElementById('couponType').value,
-        discountValue: parseFloat(document.getElementById('couponValue').value),
-        minOrderAmount: minOrderVal ? parseFloat(minOrderVal) : 0,
-        maxDiscountAmount: maxDiscountVal ? parseFloat(maxDiscountVal) : null,
-        active: document.getElementById('couponActive').checked
-      };
+        const payload = {
+          code: document.getElementById('couponCode').value.trim().toUpperCase(),
+          discountType: document.getElementById('couponType').value,
+          discountValue: parseFloat(document.getElementById('couponValue').value),
+          minOrderAmount: minOrderVal ? parseFloat(minOrderVal) : 0,
+          maxDiscountAmount: maxDiscountVal ? parseFloat(maxDiscountVal) : null,
+          active: document.getElementById('couponActive').checked
+        };
 
-      try {
-        if (id) {
-          await fetchAPI(`/admin/coupons/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
-          alert('Cập nhật mã giảm giá thành công!');
-        } else {
-          await fetchAPI('/admin/coupons', { method: 'POST', body: JSON.stringify(payload) });
-          alert('Thêm mã giảm giá thành công!');
+        try {
+          if (id) {
+            await fetchAPI(`/admin/coupons/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+            showToast('Cập nhật mã giảm giá thành công!');
+          } else {
+            await fetchAPI('/admin/coupons', { method: 'POST', body: JSON.stringify(payload) });
+            showToast('Thêm mã giảm giá thành công!');
+          }
+          closeAdminModal('couponFormModal');
+          await loadAdminCoupons();
+        } catch (err) {
+          showToast('Lỗi: ' + err.message, 'error');
         }
-        closeAdminModal('couponFormModal');
-        await loadAdminCoupons();
-      } catch (err) {
-        alert('Lỗi: ' + err.message);
-      }
+      });
     });
   }
 
   // Product Submit
-  document.getElementById('productForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const id = document.getElementById('prodId').value;
-    const payload = {
-      name: document.getElementById('prodName').value.trim(),
-      categoryId: parseInt(document.getElementById('prodCategory').value),
-      basePrice: parseFloat(document.getElementById('prodPrice').value),
-      imageUrl: document.getElementById('prodImage').value.trim() || null,
-      description: document.getElementById('prodDesc').value.trim() || null,
-      isActive: document.getElementById('prodActive').checked
-    };
+  const productForm = document.getElementById('productForm');
+  if (productForm) {
+    productForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleFormSubmit(productForm, async () => {
+        const id = document.getElementById('prodId').value;
+        const payload = {
+          name: document.getElementById('prodName').value.trim(),
+          categoryId: parseInt(document.getElementById('prodCategory').value, 10),
+          basePrice: parseFloat(document.getElementById('prodPrice').value),
+          imageUrl: document.getElementById('prodImage').value.trim() || null,
+          description: document.getElementById('prodDesc').value.trim() || null,
+          isActive: document.getElementById('prodActive').checked
+        };
 
-    try {
-      if (id) {
-        await fetchAPI(`/admin/products/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
-        alert('Cập nhật sản phẩm thành công!');
-      } else {
-        await fetchAPI('/admin/products', { method: 'POST', body: JSON.stringify(payload) });
-        alert('Thêm sản phẩm mới thành công!');
-      }
-      closeAdminModal('productFormModal');
-      await loadAdminProducts(id ? productPaging.page : 0);
-    } catch (err) {
-      alert('Lỗi: ' + err.message);
-    }
-  });
+        try {
+          if (id) {
+            await fetchAPI(`/admin/products/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+            showToast('Cập nhật sản phẩm thành công!');
+          } else {
+            await fetchAPI('/admin/products', { method: 'POST', body: JSON.stringify(payload) });
+            showToast('Thêm sản phẩm mới thành công!');
+          }
+          closeAdminModal('productFormModal');
+          await loadAdminProducts(id ? productPaging.page : 0);
+        } catch (err) {
+          showToast('Lỗi: ' + err.message, 'error');
+        }
+      });
+    });
+  }
 
   // Category Submit
-  document.getElementById('categoryForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const id = document.getElementById('catId').value;
-    const payload = {
-      code: document.getElementById('catCode').value.trim().toUpperCase(),
-      name: document.getElementById('catName').value.trim(),
-      imageUrl: document.getElementById('catImage').value.trim() || null
-    };
+  const categoryForm = document.getElementById('categoryForm');
+  if (categoryForm) {
+    categoryForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleFormSubmit(categoryForm, async () => {
+        const id = document.getElementById('catId').value;
+        const payload = {
+          code: document.getElementById('catCode').value.trim().toUpperCase(),
+          name: document.getElementById('catName').value.trim(),
+          imageUrl: document.getElementById('catImage').value.trim() || null
+        };
 
-    try {
-      if (id) {
-        await fetchAPI(`/admin/categories/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
-        alert('Cập nhật danh mục thành công!');
-      } else {
-        await fetchAPI('/admin/categories', { method: 'POST', body: JSON.stringify(payload) });
-        alert('Thêm danh mục mới thành công!');
-      }
-      closeAdminModal('categoryFormModal');
-      await loadAdminCategories();
-    } catch (err) {
-      alert('Lỗi: ' + err.message);
-    }
-  });
+        try {
+          if (id) {
+            await fetchAPI(`/admin/categories/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+            showToast('Cập nhật danh mục thành công!');
+          } else {
+            await fetchAPI('/admin/categories', { method: 'POST', body: JSON.stringify(payload) });
+            showToast('Thêm danh mục mới thành công!');
+          }
+          closeAdminModal('categoryFormModal');
+          await loadAdminCategories();
+        } catch (err) {
+          showToast('Lỗi: ' + err.message, 'error');
+        }
+      });
+    });
+  }
 
   // Topping Submit
-  document.getElementById('toppingForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const id = document.getElementById('topId').value;
-    const payload = {
-      name: document.getElementById('topName').value.trim(),
-      price: parseFloat(document.getElementById('topPrice').value)
-    };
+  const toppingForm = document.getElementById('toppingForm');
+  if (toppingForm) {
+    toppingForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleFormSubmit(toppingForm, async () => {
+        const id = document.getElementById('topId').value;
+        const payload = {
+          name: document.getElementById('topName').value.trim(),
+          price: parseFloat(document.getElementById('topPrice').value)
+        };
 
-    try {
-      if (id) {
-        await fetchAPI(`/admin/toppings/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
-        alert('Cập nhật topping thành công!');
-      } else {
-        await fetchAPI('/admin/toppings', { method: 'POST', body: JSON.stringify(payload) });
-        alert('Thêm topping mới thành công!');
-      }
-      closeAdminModal('toppingFormModal');
-      await loadAdminToppings();
-    } catch (err) {
-      alert('Lỗi: ' + err.message);
-    }
-  });
+        try {
+          if (id) {
+            await fetchAPI(`/admin/toppings/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+            showToast('Cập nhật topping thành công!');
+          } else {
+            await fetchAPI('/admin/toppings', { method: 'POST', body: JSON.stringify(payload) });
+            showToast('Thêm topping mới thành công!');
+          }
+          closeAdminModal('toppingFormModal');
+          await loadAdminToppings();
+        } catch (err) {
+          showToast('Lỗi: ' + err.message, 'error');
+        }
+      });
+    });
+  }
 }
