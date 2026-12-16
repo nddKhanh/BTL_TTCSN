@@ -5,42 +5,145 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lịch Sử Đơn Hàng - Mộc Nhiên Coffee</title>
   <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Đồng bộ thanh Header giống các trang khác */
+    .header-container {
+      flex-wrap: nowrap;
+      gap: 16px;
+    }
+    .brand-name,
+    .nav-link,
+    #navAuthGroup a,
+    #navAuthGroup span,
+    #navAuthGroup button {
+      white-space: nowrap;
+    }
+    #navAuthGroup a[href="my-orders.html"] {
+      color: #fff8ee !important;
+      background: rgba(255, 255, 255, 0.24);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    #navAuthGroup a[href="admin.html"] {
+      color: #ffd166 !important;
+      font-weight: 700;
+    }
+    #navAuthGroup span {
+      color: #ffffff !important;
+      font-size: 13px !important;
+    }
+    #navAuthGroup button {
+      color: #ffffff !important;
+      background: rgba(255, 255, 255, 0.12) !important;
+      border: 1px solid rgba(255, 255, 255, 0.45) !important;
+      border-radius: 6px !important;
+      padding: 5px 10px !important;
+    }
+    #navAuthGroup button:hover {
+      background: rgba(255, 255, 255, 0.24) !important;
+    }
+
+    /* Banner đồng bộ */
+    .hero-banner {
+      background: linear-gradient(135deg, #8b1e1e 0%, #5c1010 100%);
+      padding: 32px 20px;
+    }
+    .hero-banner h1 {
+      font-size: 26px;
+      margin-bottom: 6px;
+    }
+
+    /* Thanh điều hướng phụ trên vùng nội dung */
+    .orders-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border-color);
+    }
+    .orders-toolbar h2 {
+      font-size: 19px;
+      color: var(--primary-red);
+      margin: 0;
+    }
+    .orders-toolbar-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-outline-link {
+      display: inline-block;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: #fff;
+      color: var(--text-dark);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .btn-outline-link:hover {
+      border-color: var(--primary-red);
+      color: var(--primary-red);
+      background: #fff8f0;
+    }
+
+    /* Thẻ đơn hàng do my-orders.js render */
+    #myOrdersContainer .order-card,
+    #myOrdersContainer > div {
+      border-radius: 12px;
+    }
+  </style>
 </head>
 <body>
 
-  <!-- Header -->
-  <header class="header">
-    <div class="header-container">
-      <a href="index.html" class="logo-section">
-        <div class="logo-icon">H</div>
-        <span class="brand-name">Mộc Nhiên Coffee</span>
-      </a>
+<!-- Header -->
+<header class="header">
+  <div class="header-container">
+    <a href="index.html" class="logo-section">
+      <div class="logo-icon">H</div>
+      <span class="brand-name">Mộc Nhiên Coffee</span>
+    </a>
 
-      <nav class="nav-links">
-        <a href="index.html" class="nav-link">Menu</a>
-      </nav>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-link">Thực đơn</a>
+      <a href="order-status.html" class="nav-link">Tra cứu đơn</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Hero Banner -->
+<section class="hero-banner">
+  <h1>Lịch Sử Đơn Hàng Của Tôi</h1>
+  <p>Theo dõi danh sách, chi tiết món và trạng thái giao hàng tại Mộc Nhiên Coffee</p>
+</section>
+
+<!-- Main Content -->
+<main class="container" style="max-width: 840px; margin-top: 28px;">
+  <div class="orders-toolbar">
+    <h2>Danh sách đơn đã đặt</h2>
+    <div class="orders-toolbar-links">
+      <a href="order-status.html" class="btn-outline-link">🔍 Tra cứu theo mã đơn</a>
+      <a href="index.html" class="btn-outline-link">+ Đặt thêm món mới</a>
     </div>
-  </header>
+  </div>
 
-  <!-- Hero Banner -->
-  <section class="hero-banner" style="padding: 24px 20px;">
-    <h1>Lịch Sử Đơn Hàng Của Tôi</h1>
-    <p>Theo dõi danh sách và trạng thái các đơn hàng bạn đã đặt tại Mộc Nhiên Coffee</p>
-  </section>
+  <div id="myOrdersContainer" aria-live="polite">
+    <!-- Loaded dynamically via JS -->
+  </div>
+</main>
 
-  <!-- Main Content -->
-  <main class="container" style="max-width: 800px; margin-top:30px;">
-    <div id="myOrdersContainer">
-      <!-- Loaded dynamically via JS -->
-    </div>
-  </main>
+<!-- Footer -->
+<footer class="footer" style="margin-top: 48px;">
+  <p>© 2026 Mộc Nhiên Coffee Project - Đồ án Thực tập cơ sở ngành</p>
+</footer>
 
-  <!-- Footer -->
-  <footer class="footer">
-    <p>© 2026 Mộc Nhiên Coffee Project - Bài tập môn TTCSN</p>
-  </footer>
-
-  <script src="js/api.js"></script>
-  <script src="js/my-orders.js"></script>
+<script src="js/api.js"></script>
+<script src="js/my-orders.js"></script>
 </body>
 </html>

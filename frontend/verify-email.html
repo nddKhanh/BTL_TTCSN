@@ -3,68 +3,233 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Xác minh email - Mộc Nhiên Coffee</title>
+  <title>Xác Minh Email - Mộc Nhiên Coffee</title>
   <link rel="stylesheet" href="css/style.css">
   <style>
-    .verify-card { max-width: 520px; margin: 56px auto; padding: 36px; background: #fff; border: 1px solid var(--border-color); border-radius: 12px; box-shadow: var(--shadow); }
-    .verify-card h1 { color: var(--primary-red); font-size: 25px; }
-    .status { padding: 12px; margin: 18px 0; border-radius: 6px; background: #f4f4f4; }
-    .status.success { color: #176b37; background: #e8f6ed; }
-    .status.error { color: #8b1a1a; background: #fdeaea; }
+    /* Đồng bộ thanh Header */
+    .header-container {
+      flex-wrap: nowrap;
+      gap: 16px;
+    }
+    .brand-name,
+    .nav-link,
+    #navAuthGroup a,
+    #navAuthGroup span,
+    #navAuthGroup button {
+      white-space: nowrap;
+    }
+    #navAuthGroup a[href="my-orders.html"] {
+      color: #fff8ee !important;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    #navAuthGroup a[href="admin.html"] {
+      color: #ffd166 !important;
+      font-weight: 700;
+    }
+    #navAuthGroup span {
+      color: #ffffff !important;
+      font-size: 13px !important;
+    }
+    #navAuthGroup button {
+      color: #ffffff !important;
+      background: rgba(255, 255, 255, 0.12) !important;
+      border: 1px solid rgba(255, 255, 255, 0.45) !important;
+      border-radius: 6px !important;
+      padding: 5px 10px !important;
+    }
+
+    /* Thẻ xác minh email */
+    .verify-card {
+      max-width: 480px;
+      margin: 52px auto;
+      padding: 36px 32px;
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      border-top: 4px solid var(--primary-red);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .verify-badge {
+      display: inline-block;
+      background: #fff8f0;
+      color: var(--primary-red);
+      border: 1px solid #f3dfc1;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .verify-card h1 {
+      color: var(--primary-red);
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+    #instructions {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .email-highlight {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 12px;
+      background: #faf9f7;
+      border: 1px dashed var(--border-color);
+      border-radius: 6px;
+      font-weight: 700;
+      color: var(--text-dark);
+      font-size: 13px;
+    }
+    .status {
+      padding: 13px 16px;
+      margin: 20px 0;
+      border-radius: 8px;
+      background: #f8f9fa;
+      border: 1px solid #e9ecef;
+      color: var(--text-dark);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .status.success {
+      color: #155724;
+      background: #d4edda;
+      border-color: #c3e6cb;
+      font-weight: 600;
+    }
+    .status.error {
+      color: #721c24;
+      background: #f8d7da;
+      border-color: #f5c6cb;
+    }
+    .btn-login-now {
+      display: inline-block;
+      width: 100%;
+      padding: 12px;
+      background: var(--primary-red);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .btn-login-now[hidden] {
+      display: none;
+    }
+    .verify-footer {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-color);
+      font-size: 14px;
+    }
+    .verify-footer a {
+      color: var(--primary-red);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .verify-footer a:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
-  <main class="container">
-    <section class="verify-card">
-      <h1>Xác minh địa chỉ email</h1>
-      <p id="instructions">Mở liên kết trong email để kích hoạt tài khoản của bạn.</p>
-      <div id="status" class="status" role="status" aria-live="polite">Đang kiểm tra liên kết…</div>
-      <button id="resend" class="btn-submit" type="button">Gửi lại email xác minh</button>
-      <p><a href="login.html">Quay lại đăng nhập</a></p>
-    </section>
-  </main>
-  <script src="js/api.js"></script>
-  <script>
-    const params = new URLSearchParams(location.search);
-    const token = params.get('token');
-    const email = params.get('email') || sessionStorage.getItem('pendingVerificationEmail');
-    const status = document.getElementById('status');
-    const resend = document.getElementById('resend');
 
-    function show(message, type = '') {
-      status.textContent = message;
-      status.className = `status ${type}`;
+<!-- Header -->
+<header class="header">
+  <div class="header-container">
+    <a href="index.html" class="logo-section">
+      <div class="logo-icon">H</div>
+      <span class="brand-name">Mộc Nhiên Coffee</span>
+    </a>
+
+    <nav class="nav-links">
+      <a href="index.html" class="nav-link">← Quay lại Menu</a>
+      <a href="order-status.html" class="nav-link">Tra cứu đơn</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Main Content -->
+<main class="container">
+  <section class="verify-card">
+    <span class="verify-badge">✉️ KÍCH HOẠT TÀI KHOẢN</span>
+    <h1>Xác minh địa chỉ email</h1>
+    <p id="instructions">Mở liên kết trong hộp thư của bạn để kích hoạt tài khoản.</p>
+    <div id="emailDisplay" class="email-highlight" hidden></div>
+
+    <div id="status" class="status" role="status" aria-live="polite">Đang kiểm tra liên kết…</div>
+
+    <button id="resend" class="btn-submit" type="button">Gửi lại email xác minh</button>
+    <a id="loginNowBtn" href="login.html" class="btn-login-now" hidden>Đăng nhập ngay</a>
+
+    <div class="verify-footer">
+      <a href="login.html">← Quay lại trang đăng nhập</a>
+    </div>
+  </section>
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+  <p>© 2026 Mộc Nhiên Coffee Project - Đồ án Thực tập cơ sở ngành</p>
+</footer>
+
+<script src="js/api.js"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const token = params.get('token');
+  const email = params.get('email') || sessionStorage.getItem('pendingVerificationEmail');
+  const status = document.getElementById('status');
+  const resend = document.getElementById('resend');
+  const loginNowBtn = document.getElementById('loginNowBtn');
+  const emailDisplay = document.getElementById('emailDisplay');
+
+  if (email) {
+    emailDisplay.textContent = email;
+    emailDisplay.hidden = false;
+  }
+
+  function show(message, type = '') {
+    status.textContent = message;
+    status.className = `status ${type}`;
+  }
+
+  async function verify() {
+    if (!token) {
+      show('Email xác minh đã được gửi. Liên kết chỉ sử dụng được một lần.');
+      return;
     }
-
-    async function verify() {
-      if (!token) {
-        show('Email xác minh đã được gửi. Liên kết chỉ sử dụng được một lần.');
-        return;
-      }
-      try {
-        await fetchAPI('/auth/verify-email', { method: 'POST', body: JSON.stringify({ token }) });
-        sessionStorage.removeItem('pendingVerificationEmail');
-        show('Xác minh thành công. Bạn có thể đăng nhập ngay.', 'success');
-        resend.hidden = true;
-      } catch (_) {
-        show('Liên kết không hợp lệ, đã hết hạn hoặc đã được sử dụng.', 'error');
-      }
+    try {
+      await fetchAPI('/auth/verify-email', { method: 'POST', body: JSON.stringify({ token }) });
+      sessionStorage.removeItem('pendingVerificationEmail');
+      show('Xác minh thành công! Tài khoản của bạn đã sẵn sàng sử dụng.', 'success');
+      resend.hidden = true;
+      loginNowBtn.hidden = false;
+    } catch (_) {
+      show('Liên kết không hợp lệ, đã hết hạn hoặc đã được sử dụng.', 'error');
     }
+  }
 
-    resend.addEventListener('click', async () => {
-      if (!email) return show('Vui lòng đăng ký lại hoặc mở trang này từ màn hình đăng ký.', 'error');
-      resend.disabled = true;
-      try {
-        await fetchAPI('/auth/resend-verification', { method: 'POST', body: JSON.stringify({ email }) });
-        show('Nếu tài khoản hợp lệ, email xác minh mới đã được gửi.', 'success');
-      } catch (error) {
-        show(error.message.includes('quá nhiều') ? 'Bạn gửi lại quá nhanh. Vui lòng thử sau.' : error.message, 'error');
-      } finally {
-        resend.disabled = false;
-      }
-    });
+  resend.addEventListener('click', async () => {
+    if (!email) return show('Vui lòng đăng ký lại hoặc mở trang này từ màn hình đăng ký.', 'error');
+    resend.disabled = true;
+    const originalText = resend.textContent;
+    resend.textContent = 'Đang gửi lại...';
+    try {
+      await fetchAPI('/auth/resend-verification', { method: 'POST', body: JSON.stringify({ email }) });
+      show('Nếu tài khoản hợp lệ, email xác minh mới đã được gửi.', 'success');
+    } catch (error) {
+      show(error.message.includes('quá nhiều') ? 'Bạn gửi lại quá nhanh. Vui lòng thử sau.' : error.message, 'error');
+    } finally {
+      resend.disabled = false;
+      resend.textContent = originalText;
+    }
+  });
 
-    verify();
-  </script>
+  verify();
+</script>
 </body>
 </html>

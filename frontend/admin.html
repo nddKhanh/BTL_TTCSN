@@ -7,6 +7,48 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/modal.css">
   <style>
+    /* Đồng bộ thanh Header giống trang chủ để không bị chìm chữ */
+    .header-container {
+      flex-wrap: nowrap;
+      gap: 16px;
+    }
+    .brand-name,
+    .nav-link,
+    #navAuthGroup a,
+    #navAuthGroup span,
+    #navAuthGroup button {
+      white-space: nowrap;
+    }
+    #navAuthGroup a[href="my-orders.html"] {
+      color: #fff8ee !important;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    #navAuthGroup a[href="my-orders.html"]:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+    #navAuthGroup a[href="admin.html"] {
+      color: #ffd166 !important;
+      font-weight: 700;
+    }
+    #navAuthGroup span {
+      color: #ffffff !important;
+      font-size: 13px !important;
+    }
+    #navAuthGroup button {
+      color: #ffffff !important;
+      background: rgba(255, 255, 255, 0.12) !important;
+      border: 1px solid rgba(255, 255, 255, 0.45) !important;
+      border-radius: 6px !important;
+      padding: 5px 10px !important;
+    }
+    #navAuthGroup button:hover {
+      background: rgba(255, 255, 255, 0.24) !important;
+    }
+
+    /* Navigation Tabs */
     .admin-nav-tabs {
       display: flex;
       gap: 8px;
@@ -18,18 +60,23 @@
     .tab-btn {
       background: #fff;
       border: 1px solid var(--border-color);
-      padding: 10px 20px;
-      border-radius: 8px 8px 0 0;
+      padding: 10px 18px;
+      border-radius: 10px 10px 0 0;
       font-weight: 600;
       cursor: pointer;
       color: var(--text-dark);
-      transition: all 0.2s;
+      transition: all 0.2s ease;
       white-space: nowrap;
+    }
+    .tab-btn:hover:not(.active) {
+      background: #fff8f0;
+      border-color: #e0c8b0;
     }
     .tab-btn.active {
       background: var(--primary-red);
       color: #fff;
       border-color: var(--primary-red);
+      box-shadow: 0 4px 10px rgba(139, 30, 30, 0.18);
     }
     .admin-section {
       display: none;
@@ -37,9 +84,53 @@
     .admin-section.active {
       display: block;
     }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    /* Thanh lọc đơn hàng */
+    .order-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .order-filters input[type="search"],
+    .order-filters select,
+    .order-filters input[type="date"] {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .order-filters input[type="search"] {
+      min-width: 210px;
+      flex: 1;
+    }
+    .order-filters label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Bảng dữ liệu */
     .admin-table-card {
       background: #fff;
-      border-radius: 8px;
+      border-radius: 12px;
       box-shadow: var(--shadow);
       border: 1px solid var(--border-color);
       overflow-x: auto;
@@ -52,39 +143,76 @@
     .admin-table th {
       background: var(--primary-red);
       color: #fff;
-      padding: 12px;
+      padding: 13px 14px;
+      font-size: 13px;
+      white-space: nowrap;
     }
     .admin-table td {
-      padding: 12px;
+      padding: 12px 14px;
       border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+    .admin-table tbody tr:hover {
+      background: #fffaf5;
     }
     .badge-active {
+      display: inline-block;
       background: #d4edda;
       color: #155724;
-      padding: 4px 8px;
-      border-radius: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
       font-size: 12px;
-      font-weight: bold;
+      font-weight: 700;
+      white-space: nowrap;
     }
     .badge-hidden {
+      display: inline-block;
       background: #e2e3e5;
       color: #383d41;
-      padding: 4px 8px;
-      border-radius: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
       font-size: 12px;
-      font-weight: bold;
+      font-weight: 700;
+      white-space: nowrap;
     }
     .action-btn {
       padding: 6px 12px;
-      border-radius: 4px;
+      border-radius: 6px;
       border: none;
       cursor: pointer;
       font-size: 13px;
       font-weight: 600;
-      margin-right: 4px;
+      margin: 2px 4px 2px 0;
+      transition: opacity 0.15s ease;
+    }
+    .action-btn:hover {
+      opacity: 0.88;
     }
     .btn-edit { background: #ffc107; color: #212529; }
     .btn-danger { background: #dc3545; color: #fff; }
+
+    /* Phân trang sản phẩm */
+    .admin-pager {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+    .admin-pager button {
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .admin-pager button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
 
     /* Dashboard Stats Grid */
     .stats-grid {
@@ -95,10 +223,11 @@
     }
     .stat-card {
       background: #fff;
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 20px;
       box-shadow: var(--shadow);
       border: 1px solid var(--border-color);
+      border-top: 4px solid var(--primary-red);
       display: flex;
       flex-direction: column;
     }
@@ -122,283 +251,284 @@
 </head>
 <body>
 
-  <!-- Header -->
-  <header class="header">
-    <div class="header-container">
-      <a href="index.html" class="logo-section">
-        <div class="logo-icon">H</div>
-        <span class="brand-name">Mộc Nhiên Coffee Admin</span>
-      </a>
+<!-- Header -->
+<header class="header">
+  <div class="header-container">
+    <a href="index.html" class="logo-section">
+      <div class="logo-icon">H</div>
+      <span class="brand-name">Mộc Nhiên Coffee Admin</span>
+    </a>
 
-      <nav class="nav-links">
-        <a href="index.html" class="nav-link">← Xem Trang Chủ / Menu</a>
-      </nav>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-link">← Xem Trang Chủ / Menu</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container" style="max-width:1150px; margin-top:24px;">
+
+  <!-- Navigation Tabs -->
+  <div class="admin-nav-tabs">
+    <button class="tab-btn active" type="button" onclick="switchTab('dashboardTab', this)">📊 Thống Kê Doanh Thu</button>
+    <button class="tab-btn" type="button" onclick="switchTab('ordersTab', this)">📦 Quản Lý Đơn Hàng</button>
+    <button class="tab-btn" type="button" onclick="switchTab('couponsTab', this)">🎟️ Mã Giảm Giá</button>
+    <button class="tab-btn" type="button" onclick="switchTab('productsTab', this)">☕ Sản Phẩm</button>
+    <button class="tab-btn" type="button" onclick="switchTab('categoriesTab', this)">📁 Danh Mục</button>
+    <button class="tab-btn" type="button" onclick="switchTab('toppingsTab', this)">🧋 Topping</button>
+  </div>
+
+  <!-- Section 0: Dashboard Stats -->
+  <div id="dashboardTab" class="admin-section active">
+    <div class="section-header">
+      <h3>Tổng Quan Báo Cáo Thống Kê</h3>
+      <button type="button" onclick="loadAdminDashboard()" class="btn-add">🔄 Làm mới</button>
     </div>
-  </header>
 
-  <main class="container" style="max-width:1150px; margin-top:24px;">
-
-    <!-- Navigation Tabs -->
-    <div class="admin-nav-tabs">
-      <button class="tab-btn active" onclick="switchTab('dashboardTab', this)">📊 Thống Kê Doanh Thu</button>
-      <button class="tab-btn" onclick="switchTab('ordersTab', this)">📦 Quản Lý Đơn Hàng</button>
-      <button class="tab-btn" onclick="switchTab('couponsTab', this)">🎟️ Mã Giảm Giá</button>
-      <button class="tab-btn" onclick="switchTab('productsTab', this)">☕ Sản Phẩm</button>
-      <button class="tab-btn" onclick="switchTab('categoriesTab', this)">📁 Danh Mục</button>
-      <button class="tab-btn" onclick="switchTab('toppingsTab', this)">🧋 Topping</button>
-    </div>
-
-    <!-- Section 0: Dashboard Stats -->
-    <div id="dashboardTab" class="admin-section active">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h3>Tổng Quan Báo Cáo Thống Kê</h3>
-        <button onclick="loadAdminDashboard()" class="btn-add">🔄 Làm mới</button>
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card">
+        <span class="stat-title">💰 Tổng Doanh Thu (Hoàn thành)</span>
+        <span class="stat-value" id="statRevenue">0đ</span>
+        <span class="stat-sub">Tính theo các đơn hàng COMPLETED</span>
       </div>
-
-      <div class="stats-grid" id="statsGrid">
-        <div class="stat-card">
-          <span class="stat-title">💰 Tổng Doanh Thu (Hoàn thành)</span>
-          <span class="stat-value" id="statRevenue">0đ</span>
-          <span class="stat-sub">Tính theo các đơn hàng COMPLETED</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-title">📦 Tổng Đơn Hàng</span>
-          <span class="stat-value" id="statOrdersCount">0</span>
-          <span class="stat-sub" id="statOrdersBreakdown">Chờ: 0 | Xử lý: 0 | Hủy: 0</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-title">☕ Tổng Sản Phẩm Ban</span>
-          <span class="stat-value" id="statProductsCount">0</span>
-          <span class="stat-sub">Sản phẩm đang hiển thị trên Menu</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-title">👤 Tổng Khách Hàng</span>
-          <span class="stat-value" id="statUsersCount">0</span>
-          <span class="stat-sub">Tài khoản khách hàng đã đăng ký</span>
-        </div>
+      <div class="stat-card">
+        <span class="stat-title">📦 Tổng Đơn Hàng</span>
+        <span class="stat-value" id="statOrdersCount">0</span>
+        <span class="stat-sub" id="statOrdersBreakdown">Chờ: 0 | Xử lý: 0 | Hủy: 0</span>
       </div>
-
-      <h4 style="margin-bottom:12px;">Đơn Hàng Gần Đây</h4>
-      <div id="adminRecentOrdersList" class="admin-table-card">
-        <p style="padding:20px;">Đang tải dữ liệu thống kê...</p>
+      <div class="stat-card">
+        <span class="stat-title">☕ Tổng Sản Phẩm Bán</span>
+        <span class="stat-value" id="statProductsCount">0</span>
+        <span class="stat-sub">Sản phẩm đang hiển thị trên Menu</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-title">👤 Tổng Khách Hàng</span>
+        <span class="stat-value" id="statUsersCount">0</span>
+        <span class="stat-sub">Tài khoản khách hàng đã đăng ký</span>
       </div>
     </div>
 
-    <!-- Section 1: Orders -->
-    <div id="ordersTab" class="admin-section">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h3>Danh Sách Đơn Hàng</h3>
-        <button onclick="loadAdminOrders()" class="btn-add">🔄 Làm mới</button>
+    <h4 style="margin-bottom:12px;">Đơn Hàng Gần Đây</h4>
+    <div id="adminRecentOrdersList" class="admin-table-card">
+      <p style="padding:20px;">Đang tải dữ liệu thống kê...</p>
+    </div>
+  </div>
+
+  <!-- Section 1: Orders -->
+  <div id="ordersTab" class="admin-section">
+    <div class="section-header">
+      <h3>Danh Sách Đơn Hàng</h3>
+      <button type="button" onclick="loadAdminOrders()" class="btn-add">🔄 Làm mới</button>
+    </div>
+    <form class="order-filters" onsubmit="applyOrderFilters(event)">
+      <input id="orderKeyword" type="search" placeholder="🔍 Mã đơn, tên khách hoặc SĐT...">
+      <select id="orderStatusFilter" aria-label="Lọc trạng thái">
+        <option value="">Tất cả trạng thái</option>
+        <option value="PENDING">Chờ xác nhận</option>
+        <option value="CONFIRMED">Đã xác nhận</option>
+        <option value="DELIVERING">Đang giao</option>
+        <option value="COMPLETED">Hoàn thành</option>
+        <option value="CANCELLED">Đã hủy</option>
+      </select>
+      <label>Từ ngày <input id="orderFromDate" type="date"></label>
+      <label>Đến ngày <input id="orderToDate" type="date"></label>
+      <button type="submit" class="btn-add">Lọc</button>
+      <button type="button" class="action-btn" onclick="resetOrderFilters()">Xóa lọc</button>
+    </form>
+    <div id="adminOrdersList" class="admin-table-card">
+      <p style="padding:20px;">Đang tải danh sách đơn hàng...</p>
+    </div>
+  </div>
+
+  <!-- Section 2: Coupons -->
+  <div id="couponsTab" class="admin-section">
+    <div class="section-header">
+      <h3>Danh Sách Mã Giảm Giá (Coupon)</h3>
+      <button type="button" onclick="openCouponModal()" class="btn-add">+ Thêm Mã Mới</button>
+    </div>
+    <div id="adminCouponsList" class="admin-table-card">
+      <p style="padding:20px;">Đang tải danh sách coupon...</p>
+    </div>
+  </div>
+
+  <!-- Section 3: Products -->
+  <div id="productsTab" class="admin-section">
+    <div class="section-header">
+      <h3>Danh Sách Sản Phẩm</h3>
+      <button type="button" onclick="openProductModal()" class="btn-add">+ Thêm Món Mới</button>
+    </div>
+    <div id="adminProductsList" class="admin-table-card">
+      <p style="padding:20px;">Đang tải sản phẩm...</p>
+    </div>
+    <nav class="admin-pager" aria-label="Phân trang sản phẩm">
+      <button id="productPreviousPage" type="button" onclick="changeAdminProductPage(-1)" disabled>← Trang trước</button>
+      <span id="productPageStatus" role="status" aria-live="polite">Trang 1 / 1</span>
+      <button id="productNextPage" type="button" onclick="changeAdminProductPage(1)" disabled>Trang sau →</button>
+    </nav>
+  </div>
+
+  <!-- Section 4: Categories -->
+  <div id="categoriesTab" class="admin-section">
+    <div class="section-header">
+      <h3>Danh Sách Danh Mục</h3>
+      <button type="button" onclick="openCategoryModal()" class="btn-add">+ Thêm Danh Mục</button>
+    </div>
+    <div id="adminCategoriesList" class="admin-table-card">
+      <p style="padding:20px;">Đang tải danh mục...</p>
+    </div>
+  </div>
+
+  <!-- Section 5: Toppings -->
+  <div id="toppingsTab" class="admin-section">
+    <div class="section-header">
+      <h3>Danh Sách Topping</h3>
+      <button type="button" onclick="openToppingModal()" class="btn-add">+ Thêm Topping</button>
+    </div>
+    <div id="adminToppingsList" class="admin-table-card">
+      <p style="padding:20px;">Đang tải topping...</p>
+    </div>
+  </div>
+
+</main>
+
+<!-- Modal Order Detail -->
+<div class="modal-overlay" id="orderDetailModal">
+  <div class="modal-card" style="max-width:680px;">
+    <div class="modal-header">
+      <span class="modal-title" id="orderDetailTitle">Chi Tiết Đơn Hàng</span>
+      <button class="modal-close" type="button" aria-label="Đóng chi tiết đơn hàng" onclick="closeAdminModal('orderDetailModal')">&times;</button>
+    </div>
+    <div class="modal-body" id="orderDetailBody"></div>
+  </div>
+</div>
+
+<!-- Modal Coupon Form -->
+<div class="modal-overlay" id="couponFormModal">
+  <div class="modal-card" style="max-width:500px;">
+    <div class="modal-header">
+      <span class="modal-title" id="couponModalTitle">Thêm Mã Giảm Giá</span>
+      <button class="modal-close" type="button" onclick="closeAdminModal('couponFormModal')">&times;</button>
+    </div>
+    <form id="couponForm" style="padding:20px;">
+      <input type="hidden" id="couponId">
+      <div class="form-group">
+        <label for="couponCode">Mã Giảm Giá (Code) *</label>
+        <input type="text" id="couponCode" required placeholder="WELCOME10, MOCNHIEN20K..." style="text-transform:uppercase;">
       </div>
-      <form class="order-filters" onsubmit="applyOrderFilters(event)">
-        <input id="orderKeyword" type="search" placeholder="Mã đơn, tên hoặc SĐT">
-        <select id="orderStatusFilter" aria-label="Lọc trạng thái">
-          <option value="">Tất cả trạng thái</option>
-          <option value="PENDING">Chờ xác nhận</option>
-          <option value="CONFIRMED">Đã xác nhận</option>
-          <option value="DELIVERING">Đang giao</option>
-          <option value="COMPLETED">Hoàn thành</option>
-          <option value="CANCELLED">Đã hủy</option>
+      <div class="form-group">
+        <label for="couponType">Loại Giảm Giá *</label>
+        <select id="couponType" required>
+          <option value="PERCENT">Theo Phần Trăm (%)</option>
+          <option value="FIXED">Số Tiền Cố Định (VNĐ)</option>
         </select>
-        <label>Từ ngày <input id="orderFromDate" type="date"></label>
-        <label>Đến ngày <input id="orderToDate" type="date"></label>
-        <button type="submit" class="btn-add">Lọc</button>
-        <button type="button" class="action-btn" onclick="resetOrderFilters()">Xóa lọc</button>
-      </form>
-      <div id="adminOrdersList" class="admin-table-card">
-        <p style="padding:20px;">Đang tải danh sách đơn hàng...</p>
       </div>
-    </div>
-
-    <!-- Section 2: Coupons -->
-    <div id="couponsTab" class="admin-section">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h3>Danh Sách Mã Giảm Giá (Coupon)</h3>
-        <button onclick="openCouponModal()" class="btn-add">+ Thêm Mã Mới</button>
+      <div class="form-group">
+        <label for="couponValue">Giá Trị Giảm *</label>
+        <input type="number" id="couponValue" required min="0" step="any" placeholder="Nhập 10 (cho 10%) hoặc 20000 (cho 20k)">
       </div>
-      <div id="adminCouponsList" class="admin-table-card">
-        <p style="padding:20px;">Đang tải danh sách coupon...</p>
+      <div class="form-group">
+        <label for="couponMinOrder">Đơn Hàng Tối Thiểu (VNĐ)</label>
+        <input type="number" id="couponMinOrder" min="0" step="1000" placeholder="0">
       </div>
-    </div>
-
-    <!-- Section 3: Products -->
-    <div id="productsTab" class="admin-section">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h3>Danh Sách Sản Phẩm</h3>
-        <button onclick="openProductModal()" class="btn-add">+ Thêm Món Mới</button>
+      <div class="form-group">
+        <label for="couponMaxDiscount">Giảm Tối Đa (VNĐ - dành cho phần trăm)</label>
+        <input type="number" id="couponMaxDiscount" min="0" step="1000" placeholder="Để trống nếu không giới hạn">
       </div>
-      <div id="adminProductsList" class="admin-table-card">
-        <p style="padding:20px;">Đang tải sản phẩm...</p>
+      <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="couponActive" checked style="width:auto;">
+        <label for="couponActive" style="margin:0; cursor:pointer;">Kích hoạt sử dụng</label>
       </div>
-      <nav aria-label="Phân trang sản phẩm" style="display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:16px;">
-        <button id="productPreviousPage" type="button" onclick="changeAdminProductPage(-1)" disabled>Trang trước</button>
-        <span id="productPageStatus" role="status" aria-live="polite">Trang 1 / 1</span>
-        <button id="productNextPage" type="button" onclick="changeAdminProductPage(1)" disabled>Trang sau</button>
-      </nav>
-    </div>
-
-    <!-- Section 4: Categories -->
-    <div id="categoriesTab" class="admin-section">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h3>Danh Sách Danh Mục</h3>
-        <button onclick="openCategoryModal()" class="btn-add">+ Thêm Danh Mục</button>
-      </div>
-      <div id="adminCategoriesList" class="admin-table-card">
-        <p style="padding:20px;">Đang tải danh mục...</p>
-      </div>
-    </div>
-
-    <!-- Section 5: Toppings -->
-    <div id="toppingsTab" class="admin-section">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h3>Danh Sách Topping</h3>
-        <button onclick="openToppingModal()" class="btn-add">+ Thêm Topping</button>
-      </div>
-      <div id="adminToppingsList" class="admin-table-card">
-        <p style="padding:20px;">Đang tải topping...</p>
-      </div>
-    </div>
-
-  </main>
-
-  <div class="modal-overlay" id="orderDetailModal">
-    <div class="modal-card" style="max-width:680px;">
-      <div class="modal-header">
-        <span class="modal-title" id="orderDetailTitle">Chi Tiết Đơn Hàng</span>
-        <button class="modal-close" type="button" aria-label="Đóng chi tiết đơn hàng" onclick="closeAdminModal('orderDetailModal')">&times;</button>
-      </div>
-      <div class="modal-body" id="orderDetailBody"></div>
-    </div>
+      <button type="submit" class="btn-submit">Lưu Mã Giảm Giá</button>
+    </form>
   </div>
+</div>
 
-  <!-- Modal Coupon Form -->
-  <div class="modal-overlay" id="couponFormModal">
-    <div class="modal-card" style="max-width:500px;">
-      <div class="modal-header">
-        <span class="modal-title" id="couponModalTitle">Thêm Mã Giảm Giá</span>
-        <button class="modal-close" onclick="closeAdminModal('couponFormModal')">&times;</button>
-      </div>
-      <form id="couponForm" style="padding:20px;">
-        <input type="hidden" id="couponId">
-        <div class="form-group">
-          <label>Mã Giảm Giá (Code) *</label>
-          <input type="text" id="couponCode" required placeholder="WELCOME10, MOCNHIEN20K..." style="text-transform:uppercase;">
-        </div>
-        <div class="form-group">
-          <label>Loại Giảm Giá *</label>
-          <select id="couponType" required>
-            <option value="PERCENT">Theo Phần Trăm (%)</option>
-            <option value="FIXED">Số Tiền Cố Định (VNĐ)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Giá Trị Giảm *</label>
-          <input type="number" id="couponValue" required min="0" step="any" placeholder="Nhập 10 (cho 10%) hoặc 20000 (cho 20k)">
-        </div>
-        <div class="form-group">
-          <label>Đơn Hàng Tối Thiểu (VNĐ)</label>
-          <input type="number" id="couponMinOrder" min="0" step="1000" placeholder="0">
-        </div>
-        <div class="form-group">
-          <label>Giảm Tối Đa (VNĐ - dành cho phần trăm)</label>
-          <input type="number" id="couponMaxDiscount" min="0" step="1000" placeholder="Để trống nếu không giới hạn">
-        </div>
-        <div class="form-group" style="display:flex; align-items:center; gap:8px;">
-          <input type="checkbox" id="couponActive" checked style="width:auto;">
-          <label for="couponActive" style="margin:0; cursor:pointer;">Kích hoạt sử dụng</label>
-        </div>
-        <button type="submit" class="btn-submit">Lưu Mã Giảm Giá</button>
-      </form>
+<!-- Modal Product Form -->
+<div class="modal-overlay" id="productFormModal">
+  <div class="modal-card" style="max-width:520px;">
+    <div class="modal-header">
+      <span class="modal-title" id="productModalTitle">Thêm Sản Phẩm</span>
+      <button class="modal-close" type="button" onclick="closeAdminModal('productFormModal')">&times;</button>
     </div>
-  </div>
-
-  <!-- Modal Product Form -->
-  <div class="modal-overlay" id="productFormModal">
-    <div class="modal-card" style="max-width:520px;">
-      <div class="modal-header">
-        <span class="modal-title" id="productModalTitle">Thêm Sản Phẩm</span>
-        <button class="modal-close" onclick="closeAdminModal('productFormModal')">&times;</button>
+    <form id="productForm" style="padding:20px;">
+      <input type="hidden" id="prodId">
+      <div class="form-group">
+        <label for="prodName">Tên Sản Phẩm *</label>
+        <input type="text" id="prodName" required placeholder="Nhập tên món">
       </div>
-      <form id="productForm" style="padding:20px;">
-        <input type="hidden" id="prodId">
-        <div class="form-group">
-          <label>Tên Sản Phẩm *</label>
-          <input type="text" id="prodName" required placeholder="Nhập tên món">
-        </div>
-        <div class="form-group">
-          <label>Danh Mục *</label>
-          <select id="prodCategory" required></select>
-        </div>
-        <div class="form-group">
-          <label>Giá Gốc (VNĐ) *</label>
-          <input type="number" id="prodPrice" required min="0" step="1000" placeholder="45000">
-        </div>
-        <div class="form-group">
-          <label>URL Hình Ảnh</label>
-          <input type="url" id="prodImage" placeholder="https://example.com/image.jpg">
-        </div>
-        <div class="form-group">
-          <label>Mô Tả</label>
-          <textarea id="prodDesc" rows="3" placeholder="Mô tả đồ uống..."></textarea>
-        </div>
-        <div class="form-group" style="display:flex; align-items:center; gap:8px;">
-          <input type="checkbox" id="prodActive" checked style="width:auto;">
-          <label for="prodActive" style="margin:0; cursor:pointer;">Hiển thị bán trên Menu</label>
-        </div>
-        <button type="submit" class="btn-submit">Lưu Sản Phẩm</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal Category Form -->
-  <div class="modal-overlay" id="categoryFormModal">
-    <div class="modal-card" style="max-width:440px;">
-      <div class="modal-header">
-        <span class="modal-title" id="categoryModalTitle">Thêm Danh Mục</span>
-        <button class="modal-close" onclick="closeAdminModal('categoryFormModal')">&times;</button>
+      <div class="form-group">
+        <label for="prodCategory">Danh Mục *</label>
+        <select id="prodCategory" required></select>
       </div>
-      <form id="categoryForm" style="padding:20px;">
-        <input type="hidden" id="catId">
-        <div class="form-group">
-          <label>Mã Danh Mục (Code) *</label>
-          <input type="text" id="catCode" required placeholder="COFFEE, TEA...">
-        </div>
-        <div class="form-group">
-          <label>Tên Danh Mục *</label>
-          <input type="text" id="catName" required placeholder="Cà Phê, Trà...">
-        </div>
-        <div class="form-group">
-          <label>URL Hình Ảnh Banner</label>
-          <input type="url" id="catImage" placeholder="https://example.com/banner.jpg">
-        </div>
-        <button type="submit" class="btn-submit">Lưu Danh Mục</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal Topping Form -->
-  <div class="modal-overlay" id="toppingFormModal">
-    <div class="modal-card" style="max-width:420px;">
-      <div class="modal-header">
-        <span class="modal-title" id="toppingModalTitle">Thêm Topping</span>
-        <button class="modal-close" onclick="closeAdminModal('toppingFormModal')">&times;</button>
+      <div class="form-group">
+        <label for="prodPrice">Giá Gốc (VNĐ) *</label>
+        <input type="number" id="prodPrice" required min="0" step="1000" placeholder="45000">
       </div>
-      <form id="toppingForm" style="padding:20px;">
-        <input type="hidden" id="topId">
-        <div class="form-group">
-          <label>Tên Topping *</label>
-          <input type="text" id="topName" required placeholder="Thạch Đào, Kem Cheese...">
-        </div>
-        <div class="form-group">
-          <label>Giá Topping (VNĐ) *</label>
-          <input type="number" id="topPrice" required min="0" step="1000" placeholder="10000">
-        </div>
-        <button type="submit" class="btn-submit">Lưu Topping</button>
-      </form>
-    </div>
+      <div class="form-group">
+        <label for="prodImage">Đường Dẫn Hình Ảnh (URL hoặc images/products/...)</label>
+        <input type="text" id="prodImage" placeholder="images/products/ten-anh.jpg hoặc https://...">
+      </div>
+      <div class="form-group">
+        <label for="prodDesc">Mô Tả</label>
+        <textarea id="prodDesc" rows="3" placeholder="Mô tả đồ uống..."></textarea>
+      </div>
+      <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="prodActive" checked style="width:auto;">
+        <label for="prodActive" style="margin:0; cursor:pointer;">Hiển thị bán trên Menu</label>
+      </div>
+      <button type="submit" class="btn-submit">Lưu Sản Phẩm</button>
+    </form>
   </div>
+</div>
 
-  <script src="js/api.js"></script>
-  <script src="js/admin.js"></script>
+<!-- Modal Category Form -->
+<div class="modal-overlay" id="categoryFormModal">
+  <div class="modal-card" style="max-width:440px;">
+    <div class="modal-header">
+      <span class="modal-title" id="categoryModalTitle">Thêm Danh Mục</span>
+      <button class="modal-close" type="button" onclick="closeAdminModal('categoryFormModal')">&times;</button>
+    </div>
+    <form id="categoryForm" style="padding:20px;">
+      <input type="hidden" id="catId">
+      <div class="form-group">
+        <label for="catCode">Mã Danh Mục (Code) *</label>
+        <input type="text" id="catCode" required placeholder="COFFEE, TEA..." style="text-transform:uppercase;">
+      </div>
+      <div class="form-group">
+        <label for="catName">Tên Danh Mục *</label>
+        <input type="text" id="catName" required placeholder="Cà Phê, Trà...">
+      </div>
+      <div class="form-group">
+        <label for="catImage">Đường Dẫn Hình Ảnh Banner</label>
+        <input type="text" id="catImage" placeholder="images/categories/coffee.jpg hoặc https://...">
+      </div>
+      <button type="submit" class="btn-submit">Lưu Danh Mục</button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Topping Form -->
+<div class="modal-overlay" id="toppingFormModal">
+  <div class="modal-card" style="max-width:420px;">
+    <div class="modal-header">
+      <span class="modal-title" id="toppingModalTitle">Thêm Topping</span>
+      <button class="modal-close" type="button" onclick="closeAdminModal('toppingFormModal')">&times;</button>
+    </div>
+    <form id="toppingForm" style="padding:20px;">
+      <input type="hidden" id="topId">
+      <div class="form-group">
+        <label for="topName">Tên Topping *</label>
+        <input type="text" id="topName" required placeholder="Thạch Đào, Kem Cheese...">
+      </div>
+      <div class="form-group">
+        <label for="topPrice">Giá Topping (VNĐ) *</label>
+        <input type="number" id="topPrice" required min="0" step="1000" placeholder="10000">
+      </div>
+      <button type="submit" class="btn-submit">Lưu Topping</button>
+    </form>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/admin.js"></script>
 </body>
 </html>

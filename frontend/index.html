@@ -6,39 +6,167 @@
   <title>Mộc Nhiên Coffee - Đặt Hàng Trực Tuyến</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/modal.css">
+  <style>
+    /* Căn chỉnh thanh Header gọn 1 dòng và làm nổi bật các nút do api.js render */
+    .header-container {
+      flex-wrap: nowrap;
+      gap: 16px;
+    }
+    .brand-name,
+    .nav-link,
+    .cart-btn,
+    #navAuthGroup a,
+    #navAuthGroup span,
+    #navAuthGroup button {
+      white-space: nowrap;
+    }
+    #navAuthGroup a[href="my-orders.html"] {
+      color: #fff8ee !important;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    #navAuthGroup a[href="my-orders.html"]:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+    #navAuthGroup a[href="admin.html"] {
+      color: #ffd166 !important;
+      font-weight: 700;
+    }
+    #navAuthGroup span {
+      color: #ffffff !important;
+      font-size: 13px !important;
+    }
+    #navAuthGroup button {
+      color: #ffffff !important;
+      background: rgba(255, 255, 255, 0.12) !important;
+      border: 1px solid rgba(255, 255, 255, 0.45) !important;
+      border-radius: 6px !important;
+      padding: 5px 10px !important;
+    }
+    #navAuthGroup button:hover {
+      background: rgba(255, 255, 255, 0.24) !important;
+    }
+
+    /* Tinh chỉnh thẩm mỹ Hero Banner, Thanh tìm kiếm & Thẻ món */
+    .hero-banner {
+      background: linear-gradient(135deg, #8b1e1e 0%, #5c1010 100%);
+      padding: 48px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-banner h1 {
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+    .hero-badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .hero-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff8ee;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      backdrop-filter: blur(4px);
+    }
+    .catalog-toolbar {
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    }
+    .catalog-toolbar .product-search {
+      margin-bottom: 14px;
+    }
+    .catalog-toolbar .category-bar {
+      margin-bottom: 0;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(0, 0, 0, 0.08);
+    }
+    .product-card {
+      border-radius: 14px;
+      overflow: hidden;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(139, 30, 30, 0.12);
+    }
+    .product-img {
+      transition: transform 0.35s ease;
+    }
+    .product-card:hover .product-img {
+      transform: scale(1.03);
+    }
+    .shipping-banner {
+      background: #fff8f0;
+      border: 1px solid #f3dfc1;
+      color: #7c4a15;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+    .shipping-banner:empty {
+      display: none;
+    }
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+  </style>
 </head>
 <body>
 
-  <!-- Header -->
-  <header class="header">
-    <div class="header-container">
-      <a href="index.html" class="logo-section">
-        <div class="logo-icon">H</div>
-        <span class="brand-name">Mộc Nhiên Coffee</span>
-      </a>
+<!-- Header -->
+<header class="header">
+  <div class="header-container">
+    <a href="index.html" class="logo-section">
+      <div class="logo-icon">H</div>
+      <span class="brand-name">Mộc Nhiên Coffee</span>
+    </a>
 
-      <nav class="nav-links">
-        <a href="index.html" class="nav-link">Menu</a>
-        <a href="admin.html" class="nav-link">Quản trị (Admin)</a>
-        <button class="cart-btn" onclick="toggleCartDrawer(true)">
-          🛒 Giỏ hàng
-          <span class="cart-badge" id="cartBadge">0</span>
-        </button>
-      </nav>
-    </div>
-  </header>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-link">Thực đơn</a>
+      <a href="order-status.html" class="nav-link">Tra cứu đơn</a>
+      <button class="cart-btn" type="button" onclick="toggleCartDrawer(true)">
+        🛒 Giỏ hàng
+        <span class="cart-badge" id="cartBadge">0</span>
+      </button>
+    </nav>
+  </div>
+</header>
 
-  <!-- Hero Banner -->
-  <section class="hero-banner">
-    <h1>Mộc Nhiên Coffee</h1>
-    <p>Thưởng thức cà phê và trà pha chế tươi mỗi ngày, giao tận nơi.</p>
-  </section>
+<!-- Hero Banner -->
+<section class="hero-banner">
+  <h1>Mộc Nhiên Coffee</h1>
+  <p>Thưởng thức cà phê đậm vị và trà pha chế tươi mỗi ngày, giao tận nơi.</p>
+  <div class="hero-badges">
+    <span class="hero-badge">☕ Pha chế tươi mới</span>
+    <span class="hero-badge">🛵 Giao nhanh tận cửa</span>
+    <span class="hero-badge">🎁 Freeship đơn từ 200.000đ</span>
+  </div>
+</section>
 
-  <!-- Main Content -->
-  <main class="container">
+<!-- Main Content -->
+<main class="container">
+  <section class="catalog-toolbar" aria-label="Tìm kiếm và lọc thực đơn">
     <form class="product-search" onsubmit="searchProducts(event)">
       <label class="sr-only" for="productSearch">Tìm sản phẩm</label>
-      <input id="productSearch" type="search" placeholder="Tìm đồ uống, bánh..." autocomplete="off">
+      <input id="productSearch" type="search" placeholder="🔍 Tìm cà phê, trà sữa, bánh ngọt..." autocomplete="off">
       <button type="submit">Tìm kiếm</button>
     </form>
 
@@ -46,129 +174,133 @@
     <div class="category-bar" id="categoryBar">
       <!-- Categories loaded dynamically via JS -->
     </div>
+  </section>
 
-    <!-- Product Grid -->
-    <div class="product-grid" id="productGrid" aria-live="polite" aria-busy="false">
-      <!-- Products loaded dynamically via JS -->
+  <!-- Product Grid -->
+  <div class="product-grid" id="productGrid" aria-live="polite" aria-busy="false">
+    <!-- Products loaded dynamically via JS -->
+  </div>
+</main>
+
+<!-- Product Detail Modal -->
+<div class="modal-overlay" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalProductName" hidden>
+  <div class="modal-card" tabindex="-1">
+    <div class="modal-header">
+      <span class="modal-title" id="modalProductName">Tên Sản Phẩm</span>
+      <button class="modal-close" type="button" aria-label="Đóng chi tiết sản phẩm" onclick="closeModal()">&times;</button>
     </div>
-  </main>
 
-  <!-- Product Detail Modal -->
-  <div class="modal-overlay" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalProductName" hidden>
-    <div class="modal-card" tabindex="-1">
-      <div class="modal-header">
-        <span class="modal-title" id="modalProductName">Tên Sản Phẩm</span>
-        <button class="modal-close" type="button" aria-label="Đóng chi tiết sản phẩm" onclick="closeModal()">&times;</button>
+    <div class="modal-body">
+      <div class="modal-hero">
+        <img id="modalProductImage" class="modal-hero-img" src="" alt="">
       </div>
 
-      <div class="modal-body">
-        <div class="modal-hero">
-          <img id="modalProductImage" class="modal-hero-img" src="" alt="">
-        </div>
+      <div class="modal-summary">
+        <span class="product-category" id="modalProductCategory"></span>
+        <div class="modal-price" id="modalProductPrice"></div>
+      </div>
 
-        <div class="modal-summary">
-          <span class="product-category" id="modalProductCategory"></span>
-          <div class="modal-price" id="modalProductPrice"></div>
-        </div>
+      <div class="option-group">
+        <div class="option-title">Thông tin món</div>
+        <div class="spec-list" id="modalSpecs"></div>
+      </div>
 
-        <div class="option-group">
-          <div class="option-title">Thông tin món</div>
-          <div class="spec-list" id="modalSpecs"></div>
-        </div>
+      <div class="option-group" id="modalDescGroup">
+        <div class="option-title">Mô tả</div>
+        <p class="modal-desc" id="modalProductDesc"></p>
+      </div>
 
-        <div class="option-group" id="modalDescGroup">
-          <div class="option-title">Mô tả</div>
-          <p class="modal-desc" id="modalProductDesc"></p>
-        </div>
+      <!-- Sizes Option -->
+      <div class="option-group">
+        <div class="option-title">Chọn Size</div>
+        <div class="option-list" id="modalSizes"></div>
+      </div>
 
-        <!-- Sizes Option -->
-        <div class="option-group">
-          <div class="option-title">Chọn Size</div>
-          <div class="option-list" id="modalSizes"></div>
-        </div>
-
-        <!-- Ice Level Option -->
-        <div class="option-group">
-          <div class="option-title">Chọn Mức Đá</div>
-          <div class="option-list" id="modalIceLevels">
-            <label class="option-item"><input type="radio" name="productIce" value="100% Đá" checked> <span>100% Đá</span></label>
-            <label class="option-item"><input type="radio" name="productIce" value="70% Đá"> <span>70% Đá</span></label>
-            <label class="option-item"><input type="radio" name="productIce" value="50% Đá"> <span>50% Đá</span></label>
-            <label class="option-item"><input type="radio" name="productIce" value="Không Đá"> <span>Không Đá</span></label>
-          </div>
-        </div>
-
-        <!-- Sugar Level Option -->
-        <div class="option-group">
-          <div class="option-title">Chọn Mức Đường</div>
-          <div class="option-list" id="modalSugarLevels">
-            <label class="option-item"><input type="radio" name="productSugar" value="100% Đường" checked> <span>100% Đường</span></label>
-            <label class="option-item"><input type="radio" name="productSugar" value="70% Đường"> <span>70% Đường</span></label>
-            <label class="option-item"><input type="radio" name="productSugar" value="50% Đường"> <span>50% Đường</span></label>
-            <label class="option-item"><input type="radio" name="productSugar" value="Không Đường"> <span>Không Đường</span></label>
-          </div>
-        </div>
-
-        <!-- Toppings Option -->
-        <div class="option-group">
-          <div class="option-title">Chọn Topping Món Thêm</div>
-          <div class="option-list" id="modalToppings"></div>
-        </div>
-
-        <!-- Item Note Option -->
-        <div class="option-group">
-          <div class="option-title">Ghi Chú Cho Món này</div>
-          <label for="modalItemNote">Ghi chú món</label>
-          <input type="text" id="modalItemNote" aria-label="Ghi chú món" placeholder="Ví dụ: Ít đắng, nhiều sữa, mang đi..." style="width:100%; padding:8px 12px; border:1px solid var(--border-color); border-radius:6px;">
-        </div>
-
-        <!-- Quantity Control -->
-        <div class="qty-control">
-          <button class="qty-btn" type="button" aria-label="Giảm số lượng" onclick="changeQty(-1)">-</button>
-          <span class="qty-val" id="modalQty">1</span>
-          <button class="qty-btn" type="button" aria-label="Tăng số lượng" onclick="changeQty(1)">+</button>
+      <!-- Ice Level Option -->
+      <div class="option-group">
+        <div class="option-title">Chọn Mức Đá</div>
+        <div class="option-list" id="modalIceLevels">
+          <label class="option-item"><input type="radio" name="productIce" value="100% Đá" checked> <span>100% Đá</span></label>
+          <label class="option-item"><input type="radio" name="productIce" value="70% Đá"> <span>70% Đá</span></label>
+          <label class="option-item"><input type="radio" name="productIce" value="50% Đá"> <span>50% Đá</span></label>
+          <label class="option-item"><input type="radio" name="productIce" value="Không Đá"> <span>Không Đá</span></label>
         </div>
       </div>
 
-      <div class="modal-footer">
-        <button class="btn-confirm-add" id="modalBtnAdd" onclick="confirmAddToCart()">
-          <span id="modalBtnAddText">Thêm vào giỏ hàng - 0đ</span>
-        </button>
+      <!-- Sugar Level Option -->
+      <div class="option-group">
+        <div class="option-title">Chọn Mức Đường</div>
+        <div class="option-list" id="modalSugarLevels">
+          <label class="option-item"><input type="radio" name="productSugar" value="100% Đường" checked> <span>100% Đường</span></label>
+          <label class="option-item"><input type="radio" name="productSugar" value="70% Đường"> <span>70% Đường</span></label>
+          <label class="option-item"><input type="radio" name="productSugar" value="50% Đường"> <span>50% Đường</span></label>
+          <label class="option-item"><input type="radio" name="productSugar" value="Không Đường"> <span>Không Đường</span></label>
+        </div>
       </div>
+
+      <!-- Toppings Option -->
+      <div class="option-group">
+        <div class="option-title">Chọn Topping Món Thêm</div>
+        <div class="option-list" id="modalToppings"></div>
+      </div>
+
+      <!-- Item Note Option -->
+      <div class="option-group">
+        <div class="option-title">Ghi Chú Cho Món Này</div>
+        <label class="sr-only" for="modalItemNote">Ghi chú món</label>
+        <input type="text" id="modalItemNote" aria-label="Ghi chú món" placeholder="Ví dụ: Ít đắng, nhiều sữa, mang đi..." style="width:100%; padding:10px 12px; border:1px solid var(--border-color); border-radius:8px;">
+      </div>
+
+      <!-- Quantity Control -->
+      <div class="qty-control">
+        <button class="qty-btn" type="button" aria-label="Giảm số lượng" onclick="changeQty(-1)">−</button>
+        <span class="qty-val" id="modalQty">1</span>
+        <button class="qty-btn" type="button" aria-label="Tăng số lượng" onclick="changeQty(1)">+</button>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-confirm-add" id="modalBtnAdd" type="button" onclick="confirmAddToCart()">
+        <span id="modalBtnAddText">Thêm vào giỏ hàng - 0đ</span>
+      </button>
     </div>
   </div>
+</div>
 
-  <!-- Cart Drawer -->
-  <div class="cart-drawer" id="cartDrawer">
-    <div class="cart-header">
-      <span style="font-weight:bold; font-size:18px;">Giỏ Hàng Của Bạn</span>
-      <button class="modal-close" type="button" aria-label="Đóng giỏ hàng" onclick="toggleCartDrawer(false)">&times;</button>
-    </div>
-
-    <div class="cart-body" id="cartItemsList">
-      <!-- Cart items loaded dynamically -->
-    </div>
-
-    <div class="cart-footer">
-      <p id="shippingProgress" aria-live="polite" style="font-size:13px;"></p>
-      <div class="cart-total-row">
-        <span>Tổng tiền:</span>
-        <span id="cartTotalAmount" style="color:var(--primary-red);">0đ</span>
-      </div>
-      <a href="checkout.html" style="text-decoration:none;">
-        <button class="btn-submit">Tiến Hành Đặt Hàng</button>
-      </a>
-    </div>
+<!-- Cart Drawer -->
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <span style="font-weight:bold; font-size:18px;">🛒 Giỏ Hàng Của Bạn</span>
+    <button class="modal-close" type="button" aria-label="Đóng giỏ hàng" onclick="toggleCartDrawer(false)">&times;</button>
   </div>
 
-  <!-- Footer -->
-  <footer class="footer">
-    <p>© 2026 Mộc Nhiên Coffee Project - Bài tập môn TTCSN</p>
+  <div class="cart-body" id="cartItemsList">
+    <!-- Cart items loaded dynamically -->
+  </div>
+
+  <div class="cart-footer">
+    <p id="shippingProgress" class="shipping-banner" aria-live="polite" style="font-size:13px;"></p>
+    <div class="cart-total-row">
+      <span>Tổng tiền:</span>
+      <span id="cartTotalAmount" style="color:var(--primary-red); font-size:18px;">0đ</span>
+    </div>
+    <a href="checkout.html" style="text-decoration:none; display:block;">
+      <button class="btn-submit" type="button">Tiến Hành Đặt Hàng</button>
+    </a>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-inner">
+    <p><strong>Mộc Nhiên Coffee</strong> · Mở cửa: 07:00 – 22:00 hàng ngày</p>
+    <p>© 2026 Mộc Nhiên Coffee Project - Đồ án Thực tập cơ sở ngành</p>
     <p class="footer-note">Hình ảnh sản phẩm chỉ mang tính chất minh họa.</p>
-  </footer>
+  </div>
+</footer>
 
-  <script src="js/api.js"></script>
-  <script src="js/cart.js"></script>
-  <script src="js/main.js"></script>
+<script src="js/api.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>

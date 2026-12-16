@@ -3,6 +3,14 @@ let couponsCache = [];
 let toppingsCache = [];
 let adminOrdersCache = [];
 const productPaging = { page: 0, size: 20, totalPages: 0, totalElements: 0, loading: false, requestId: 0 };
+const ADMIN_FOOD_PLACEHOLDER = 'https://placehold.co/50x50?text=Food';
+
+function resolveAdminImage(imageUrl) {
+  if (!imageUrl || !String(imageUrl).trim()) return ADMIN_FOOD_PLACEHOLDER;
+  const raw = String(imageUrl).trim();
+  if (/^https?:\/\//i.test(raw) || raw.startsWith('data:')) return raw;
+  return raw.replace(/^\/+/, '');
+}
 
 document.addEventListener('DOMContentLoaded', async () => {
   const user = getAuthUser();
@@ -508,11 +516,11 @@ async function loadAdminProducts(requestedPage = productPaging.page) {
     products.forEach(p => {
       const catName = escapeHtml(p.category ? p.category.name : 'N/A');
       const statusBadge = p.isActive ? '<span class="badge-active">Đang bán</span>' : '<span class="badge-hidden">Tạm ẩn</span>';
-      const img = escapeHtml(p.imageUrl || 'https://placehold.co/50x50?text=Food');
+      const img = escapeHtml(resolveAdminImage(p.imageUrl));
 
       html += `
         <tr>
-          <td><img src="${img}" style="width:48px; height:48px; object-fit:cover; border-radius:6px;"></td>
+          <td><img src="${img}" style="width:48px; height:48px; object-fit:cover; border-radius:6px;" onerror="this.onerror=null;this.src='${ADMIN_FOOD_PLACEHOLDER}'"></td>
           <td><strong>${escapeHtml(p.name)}</strong><br><small style="color:var(--text-muted);">${escapeHtml(p.description || '')}</small></td>
           <td>${catName}</td>
           <td style="color:var(--primary-red); font-weight:bold;">${formatVND(p.basePrice)}</td>

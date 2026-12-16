@@ -5,82 +5,243 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Thanh Toán - Mộc Nhiên Coffee</title>
   <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Đồng bộ thanh Header giống trang chủ & admin */
+    .header-container {
+      flex-wrap: nowrap;
+      gap: 16px;
+    }
+    .brand-name,
+    .nav-link,
+    #navAuthGroup a,
+    #navAuthGroup span,
+    #navAuthGroup button {
+      white-space: nowrap;
+    }
+    #navAuthGroup a[href="my-orders.html"] {
+      color: #fff8ee !important;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    #navAuthGroup a[href="my-orders.html"]:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+    #navAuthGroup a[href="admin.html"] {
+      color: #ffd166 !important;
+      font-weight: 700;
+    }
+    #navAuthGroup span {
+      color: #ffffff !important;
+      font-size: 13px !important;
+    }
+    #navAuthGroup button {
+      color: #ffffff !important;
+      background: rgba(255, 255, 255, 0.12) !important;
+      border: 1px solid rgba(255, 255, 255, 0.45) !important;
+      border-radius: 6px !important;
+      padding: 5px 10px !important;
+    }
+    #navAuthGroup button:hover {
+      background: rgba(255, 255, 255, 0.24) !important;
+    }
+
+    /* Bố cục 2 cột responsive */
+    .checkout-page-title {
+      margin-bottom: 24px;
+      color: var(--primary-red);
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 10px;
+      font-size: 22px;
+    }
+    .checkout-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 768px) {
+      .checkout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .checkout-card {
+      background: #fff;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+    .checkout-card h3 {
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border-color);
+      font-size: 17px;
+      color: var(--text-dark);
+    }
+    .cod-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff8f0;
+      border: 1px solid #f3dfc1;
+      color: #7c4a15;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    /* Khu vực mã giảm giá */
+    .coupon-box {
+      margin: 16px 0;
+      padding: 14px;
+      background: #faf9f7;
+      border-radius: 10px;
+      border: 1px dashed #d6cfc7;
+    }
+    .coupon-box label {
+      font-weight: 700;
+      font-size: 13px;
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text-dark);
+    }
+    .coupon-input-row {
+      display: flex;
+      gap: 8px;
+    }
+    .coupon-input-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .coupon-input-row button {
+      padding: 9px 16px;
+      background: var(--text-dark);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: opacity 0.15s ease;
+    }
+    .coupon-input-row button:hover {
+      opacity: 0.88;
+    }
+
+    /* Tổng tiền */
+    .checkout-summary-totals {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .checkout-grand-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 19px;
+      font-weight: bold;
+      margin-top: 12px;
+      padding-top: 14px;
+      border-top: 2px solid var(--primary-red);
+    }
+  </style>
 </head>
 <body>
 
-  <!-- Header -->
-  <header class="header">
-    <div class="header-container">
-      <a href="index.html" class="logo-section">
-        <div class="logo-icon">H</div>
-        <span class="brand-name">Mộc Nhiên Coffee</span>
-      </a>
+<!-- Header -->
+<header class="header">
+  <div class="header-container">
+    <a href="index.html" class="logo-section">
+      <div class="logo-icon">H</div>
+      <span class="brand-name">Mộc Nhiên Coffee</span>
+    </a>
 
-      <nav class="nav-links">
-        <a href="index.html" class="nav-link">← Quay lại Menu</a>
-      </nav>
-    </div>
-  </header>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-link">← Quay lại Menu</a>
+    </nav>
+  </div>
+</header>
 
-  <main class="container" style="max-width:800px;">
-    <h2 style="margin-bottom:24px; color:var(--primary-red); border-bottom:2px solid var(--border-color); padding-bottom:8px;">Thông Tin Đặt Hàng</h2>
+<main class="container" style="max-width:860px; margin-top:24px;">
+  <h2 class="checkout-page-title">Thông Tin Đặt Hàng</h2>
 
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:30px;">
-      <!-- Customer Information Form -->
-      <form id="checkoutForm" style="background:#fff; padding:24px; border-radius:12px; box-shadow:var(--shadow);">
-        <h3 style="margin-bottom:16px;">1. Địa chỉ nhận hàng</h3>
+  <div class="checkout-grid">
+    <!-- Customer Information Form -->
+    <form id="checkoutForm" class="checkout-card">
+      <h3>1. Địa chỉ nhận hàng</h3>
 
-        <div class="form-group">
-          <label for="customerName">Họ và Tên (*)</label>
-          <input type="text" id="customerName" placeholder="Nguyễn Văn A" required>
+      <div class="form-group">
+        <label for="customerName">Họ và Tên (*)</label>
+        <input type="text" id="customerName" placeholder="Nguyễn Văn A" required>
+      </div>
+
+      <div class="form-group">
+        <label for="customerPhone">Số Điện Thoại (*)</label>
+        <input type="tel" id="customerPhone" placeholder="0987654321" required>
+      </div>
+
+      <div class="form-group">
+        <label for="deliveryAddress">Địa Chỉ Giao Hàng (*)</label>
+        <textarea id="deliveryAddress" rows="3" placeholder="Số nhà, Tên đường, Phường/Xã, Quận/Huyện..." required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="note">Ghi Chú Đơn Hàng</label>
+        <input type="text" id="note" placeholder="Ít đường, nhiều đá, giao giờ hành chính...">
+      </div>
+
+      <div class="cod-badge">
+        <span>💵</span>
+        <span>Phương thức thanh toán: <strong>Tiền mặt khi nhận hàng (COD)</strong></span>
+      </div>
+
+      <button type="submit" class="btn-submit">Xác Nhận Đặt Hàng (COD)</button>
+    </form>
+
+    <!-- Cart Order Summary -->
+    <div class="checkout-card">
+      <h3>2. Tóm tắt đơn hàng</h3>
+      <div id="checkoutItems"></div>
+
+      <!-- Coupon Section -->
+      <div class="coupon-box">
+        <label for="couponCodeInput">🎟️ Mã Giảm Giá / Coupon</label>
+        <div class="coupon-input-row">
+          <input type="text" id="couponCodeInput" placeholder="Ví dụ: WELCOME10">
+          <button type="button" onclick="applyCoupon()">Áp dụng</button>
         </div>
+        <div id="couponMsg" style="font-size: 12px; margin-top: 6px;"></div>
+      </div>
 
-        <div class="form-group">
-          <label for="customerPhone">Số Điện Thoại (*)</label>
-          <input type="tel" id="customerPhone" placeholder="0987654321" required>
-        </div>
-
-        <div class="form-group">
-          <label for="deliveryAddress">Địa Chỉ Giao Hàng (*)</label>
-          <textarea id="deliveryAddress" rows="3" placeholder="Số nhà, Tên đường, Phường/Xã, Quận/Huyện..." required></textarea>
-        </div>
-
-        <div class="form-group">
-          <label for="note">Ghi Chú Đơn Hàng</label>
-          <input type="text" id="note" placeholder="Ít đường, nhiều đá, giao giờ hành chính...">
-        </div>
-
-        <button type="submit" class="btn-submit">Xác Nhận Đặt Hàng (COD)</button>
-      </form>
-
-      <!-- Cart Order Summary -->
-      <div style="background:#fff; padding:24px; border-radius:12px; box-shadow:var(--shadow); height:fit-content;">
-        <h3 style="margin-bottom:16px;">2. Tóm tắt đơn hàng</h3>
-        <div id="checkoutItems"></div>
-
-        <!-- Coupon Section -->
-        <div style="margin: 16px 0; padding: 12px; background: #f8f9fa; border-radius: 8px; border: 1px solid var(--border-color);">
-          <label style="font-weight: bold; font-size: 13px; display: block; margin-bottom: 6px;">Mã Giảm Giá / Coupon</label>
-          <div style="display: flex; gap: 8px;">
-            <input type="text" id="couponCodeInput" placeholder="Ví dụ: WELCOME10" style="flex:1; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px; text-transform: uppercase;">
-            <button type="button" onclick="applyCoupon()" style="padding: 8px 14px; background: var(--text-dark); color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Áp dụng</button>
-          </div>
-          <div id="couponMsg" style="font-size: 12px; margin-top: 6px;"></div>
-        </div>
-
+      <div class="checkout-summary-totals">
         <div class="checkout-total-row"><span>Tạm tính:</span><span id="checkoutSubtotal">0đ</span></div>
-        <div class="checkout-total-row" id="discountRow" style="display:none; color: green; font-weight:bold;"><span>Giảm giá (Coupon):</span><span id="checkoutDiscount">-0đ</span></div>
+        <div class="checkout-total-row" id="discountRow" style="display:none; color: #198754; font-weight:bold;"><span>Giảm giá (Coupon):</span><span id="checkoutDiscount">-0đ</span></div>
         <div class="checkout-total-row"><span>Phí giao hàng:</span><span id="checkoutShipping">0đ</span></div>
-        <div style="display:flex; justify-content:space-between; font-size:20px; font-weight:bold; margin-top:12px; padding-top:12px; border-top:2px solid var(--primary-red)">
-          <span>Tổng thành tiền:</span>
-          <span id="checkoutTotal" style="color:var(--primary-red);">0đ</span>
-        </div>
+      </div>
+
+      <div class="checkout-grand-total">
+        <span>Tổng thành tiền:</span>
+        <span id="checkoutTotal" style="color:var(--primary-red);">0đ</span>
       </div>
     </div>
-  </main>
+  </div>
+</main>
 
-  <script src="js/api.js"></script>
-  <script src="js/cart.js"></script>
-  <script src="js/checkout.js"></script>
+<footer class="footer" style="margin-top:48px;">
+  <p>© 2026 Mộc Nhiên Coffee Project - Đồ án Thực tập cơ sở ngành</p>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/checkout.js"></script>
 </body>
 </html>

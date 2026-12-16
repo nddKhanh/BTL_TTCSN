@@ -6,127 +6,251 @@
   <title>Đăng Nhập - Mộc Nhiên Coffee</title>
   <link rel="stylesheet" href="css/style.css">
   <style>
+    /* Đồng bộ thanh Header */
+    .header-container {
+      flex-wrap: nowrap;
+      gap: 16px;
+    }
+    .brand-name,
+    .nav-link,
+    #navAuthGroup a,
+    #navAuthGroup span,
+    #navAuthGroup button {
+      white-space: nowrap;
+    }
+    #navAuthGroup a[href="my-orders.html"] {
+      color: #fff8ee !important;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    #navAuthGroup a[href="admin.html"] {
+      color: #ffd166 !important;
+      font-weight: 700;
+    }
+    #navAuthGroup span {
+      color: #ffffff !important;
+      font-size: 13px !important;
+    }
+    #navAuthGroup button {
+      color: #ffffff !important;
+      background: rgba(255, 255, 255, 0.12) !important;
+      border: 1px solid rgba(255, 255, 255, 0.45) !important;
+      border-radius: 6px !important;
+      padding: 5px 10px !important;
+    }
+
+    /* Thẻ đăng nhập */
     .auth-card {
       max-width: 440px;
-      margin: 50px auto;
+      margin: 48px auto;
       background: #fff;
-      padding: 36px 30px;
-      border-radius: 12px;
+      padding: 36px 32px;
+      border-radius: 14px;
       box-shadow: var(--shadow);
-      border: 1px solid var(--border-color);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      border-top: 4px solid var(--primary-red);
+    }
+    .auth-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .auth-badge {
+      display: inline-block;
+      background: #fff8f0;
+      color: var(--primary-red);
+      border: 1px solid #f3dfc1;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
     }
     .auth-title {
       font-size: 24px;
       font-weight: 700;
       color: var(--primary-red);
-      text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 6px;
+    }
+    .auth-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
     }
     .auth-error {
       background-color: #f8d7da;
       color: #721c24;
+      border: 1px solid #f5c6cb;
       padding: 10px 14px;
-      border-radius: 6px;
+      border-radius: 8px;
       margin-bottom: 16px;
       display: none;
       font-size: 14px;
     }
+    .auth-success {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      display: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .password-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .password-wrapper input {
+      width: 100%;
+      padding-right: 44px;
+    }
+    .toggle-pwd-btn {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 6px;
+    }
+    .toggle-pwd-btn:hover {
+      color: var(--primary-red);
+    }
     .auth-footer {
       text-align: center;
-      margin-top: 20px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-color);
       font-size: 14px;
       color: var(--text-muted);
     }
     .auth-footer a {
       color: var(--primary-red);
-      font-weight: 600;
+      font-weight: 700;
       text-decoration: none;
+    }
+    .auth-footer a:hover {
+      text-decoration: underline;
     }
   </style>
 </head>
 <body>
 
-  <!-- Header -->
-  <header class="header">
-    <div class="header-container">
-      <a href="index.html" class="logo-section">
-        <div class="logo-icon">H</div>
-        <span class="brand-name">Mộc Nhiên Coffee</span>
-      </a>
+<!-- Header -->
+<header class="header">
+  <div class="header-container">
+    <a href="index.html" class="logo-section">
+      <div class="logo-icon">H</div>
+      <span class="brand-name">Mộc Nhiên Coffee</span>
+    </a>
 
-      <nav class="nav-links">
-        <a href="index.html" class="nav-link">Menu</a>
-      </nav>
-    </div>
-  </header>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-link">← Quay lại Menu</a>
+      <a href="order-status.html" class="nav-link">Tra cứu đơn</a>
+    </nav>
+  </div>
+</header>
 
-  <!-- Main Content -->
-  <main class="container">
-    <div class="auth-card">
+<!-- Main Content -->
+<main class="container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <span class="auth-badge">☕ MỘC NHIÊN COFFEE</span>
       <h2 class="auth-title">Đăng Nhập Tài Khoản</h2>
-      
-      <div id="authError" class="auth-error"></div>
-
-      <form id="loginForm">
-        <div class="form-group">
-          <label for="email">Email</label>
-          <input type="email" id="email" placeholder="nhanvien@mocnhien.vn hoặc customer@mocnhien.vn" required>
-        </div>
-
-        <div class="form-group">
-          <label for="password">Mật khẩu</label>
-          <input type="password" id="password" placeholder="Nhập mật khẩu" required>
-        </div>
-
-        <button type="submit" class="btn-submit">Đăng Nhập</button>
-      </form>
-
-      <div class="auth-footer">
-        Chưa có tài khoản? <a href="register.html">Đăng ký ngay</a>
-      </div>
+      <p class="auth-subtitle">Đăng nhập để đặt món nhanh hơn và theo dõi lịch sử đơn hàng</p>
     </div>
-  </main>
 
-  <!-- Footer -->
-  <footer class="footer">
-    <p>© 2026 Mộc Nhiên Coffee Project - Bài tập môn TTCSN</p>
-  </footer>
+    <div id="authError" class="auth-error" role="alert"></div>
+    <div id="authSuccess" class="auth-success" role="status"></div>
 
-  <script src="js/api.js"></script>
-  <script>
-    document.getElementById('loginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const errorDiv = document.getElementById('authError');
-      errorDiv.style.display = 'none';
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="admin@mocnhien.vn hoặc nguyen.van.a@gmail.com" autocomplete="email" required>
+      </div>
 
-      const email = document.getElementById('email').value.trim();
-      const password = document.getElementById('password').value;
+      <div class="form-group">
+        <label for="password">Mật khẩu</label>
+        <div class="password-wrapper">
+          <input type="password" id="password" placeholder="Nhập mật khẩu" autocomplete="current-password" required>
+          <button type="button" class="toggle-pwd-btn" id="togglePwdBtn" aria-label="Hiện hoặc ẩn mật khẩu">Hiện</button>
+        </div>
+      </div>
 
-      try {
-        const response = await fetch(`${API_BASE_URL}/auth/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password })
-        });
-        const result = await response.json();
+      <button type="submit" class="btn-submit" id="loginSubmitBtn">Đăng Nhập</button>
+    </form>
 
-        if (result.success && result.data) {
-          setAuth(result.data.accessToken, result.data.user, result.data.refreshToken);
-          alert(`Đăng nhập thành công! Chào mừng ${result.data.user.fullName}`);
-          if (result.data.user.role === 'ADMIN') {
-            window.location.href = 'admin.html';
-          } else {
-            window.location.href = 'index.html';
-          }
-        } else {
-          errorDiv.textContent = result.message || 'Đăng nhập thất bại!';
-          errorDiv.style.display = 'block';
+    <div class="auth-footer">
+      Chưa có tài khoản? <a href="register.html">Đăng ký ngay</a>
+    </div>
+  </div>
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+  <p>© 2026 Mộc Nhiên Coffee Project - Đồ án Thực tập cơ sở ngành</p>
+</footer>
+
+<script src="js/api.js"></script>
+<script>
+  const togglePwdBtn = document.getElementById('togglePwdBtn');
+  const passwordInput = document.getElementById('password');
+  togglePwdBtn.addEventListener('click', () => {
+    const isHidden = passwordInput.type === 'password';
+    passwordInput.type = isHidden ? 'text' : 'password';
+    togglePwdBtn.textContent = isHidden ? 'Ẩn' : 'Hiện';
+  });
+
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errorDiv = document.getElementById('authError');
+    const successDiv = document.getElementById('authSuccess');
+    const submitBtn = document.getElementById('loginSubmitBtn');
+
+    errorDiv.style.display = 'none';
+    successDiv.style.display = 'none';
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Đang đăng nhập...';
+
+    const email = document.getElementById('email').value.trim();
+    const password = passwordInput.value;
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const result = await response.json();
+
+      if (result.success && result.data) {
+        setAuth(result.data.accessToken, result.data.user, result.data.refreshToken);
+        successDiv.textContent = `Đăng nhập thành công! Chào mừng ${result.data.user.fullName}...`;
+        successDiv.style.display = 'block';
+        if (typeof showToast === 'function') {
+          showToast(`Chào mừng ${result.data.user.fullName}`);
         }
-      } catch (err) {
-        errorDiv.textContent = err.message || 'Không thể kết nối đến máy chủ!';
+        setTimeout(() => {
+          window.location.href = result.data.user.role === 'ADMIN' ? 'admin.html' : 'index.html';
+        }, 600);
+      } else {
+        errorDiv.textContent = result.message || 'Đăng nhập thất bại!';
         errorDiv.style.display = 'block';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Đăng Nhập';
       }
-    });
-  </script>
+    } catch (err) {
+      errorDiv.textContent = err.message || 'Không thể kết nối đến máy chủ!';
+      errorDiv.style.display = 'block';
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Đăng Nhập';
+    }
+  });
+</script>
 </body>
 </html>

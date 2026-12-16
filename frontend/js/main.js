@@ -6,6 +6,24 @@ let searchTimer = null;
 let lastFocusedElement = null;
 const PRODUCT_PLACEHOLDER = 'https://placehold.co/400x300?text=Moc+Nhien+Coffee';
 
+// Tự động chuẩn hóa đường dẫn ảnh local để không bị lỗi 404 khi mở qua Live Server hoặc mở trực tiếp file
+function resolveProductImage(imageUrl) {
+  if (!imageUrl || !String(imageUrl).trim()) return PRODUCT_PLACEHOLDER;
+  const raw = String(imageUrl).trim();
+  if (/^https?:\/\//i.test(raw) || raw.startsWith('data:')) return raw;
+
+  const cleanPath = raw.replace(/^\/+/, '');
+  // Nếu chạy Live Server từ thư mục gốc dự án (chưa nằm trong /frontend/) thì tự thêm prefix frontend/
+  if (
+      window.location.protocol.startsWith('http') &&
+      !window.location.pathname.includes('/frontend/') &&
+      cleanPath.startsWith('images/')
+  ) {
+    return `frontend/${cleanPath}`;
+  }
+  return cleanPath;
+}
+
 // Giá thấp nhất; thêm "Từ" khi món có size phụ thu.
 function priceLabel(product) {
   const hasExtra = (product.sizes || []).some(s => s.extraPrice > 0);
@@ -48,18 +66,18 @@ async function loadCategories() {
     const categories = await fetchAPI('/categories');
     let html = `<button class="category-btn active" onclick="filterCategory(null, this)">Tất Cả</button>`;
     categories.forEach(cat => {
-      html += `<button class="category-btn" onclick="filterCategory(${cat.id}, this)">${cat.name}</button>`;
+      html += `<button class="category-btn" onclick="filterCategory(${cat.id}, this)">${escapeHtml(cat.name)}</button>`;
     });
     container.innerHTML = html;
   } catch (err) {
-    console.error("Lỗi nạp danh mục:", err);
+    console.error('Lỗi nạp danh mục:', err);
   }
 }
 
 // Load Toppings
 async function loadToppings() {
   try {
-    allToppings = await fetchAPI('/toppings');
+    allToppings = (await fetchAPI('/toppings')) || [];
   } catch (err) {
     allToppings = [];
   }
@@ -104,14 +122,15 @@ async function loadProducts() {
     let html = '';
     products.forEach(p => {
       const sizes = sizeSummary(p.sizes);
+      const imgSrc = escapeHtml(resolveProductImage(p.imageUrl));
       html += `
         <div class="product-card" onclick="openProductModal(${p.id})">
-          <img src="${p.imageUrl || PRODUCT_PLACEHOLDER}" class="product-img" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src=PRODUCT_PLACEHOLDER">
+          <img src="${imgSrc}" class="product-img" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.onerror=null;this.src=PRODUCT_PLACEHOLDER">
           <div class="product-info">
-            ${p.category ? `<span class="product-category">${p.category.name}</span>` : ''}
-            <h3 class="product-name">${p.name}</h3>
-            <p class="product-desc">${p.description || ''}</p>
-            ${sizes ? `<p class="product-sizes">${sizes}</p>` : ''}
+            ${p.category ? `<span class="product-category">${escapeHtml(p.category.name)}</span>` : ''}
+            <h3 class="product-name">${escapeHtml(p.name)}</h3>
+            <p class="product-desc">${escapeHtml(p.description || '')}</p>
+            ${sizes ? `<p class="product-sizes">${escapeHtml(sizes)}</p>` : ''}
             <div class="product-bottom">
               <span class="product-price">${priceLabel(p)}</span>
               <button class="btn-add" type="button" onclick="event.stopPropagation(); openProductModal(${p.id})">+ Thêm</button>
@@ -135,7 +154,7 @@ async function openProductModal(productId) {
     document.getElementById('modalProductName').textContent = currentProduct.name;
     const modalImage = document.getElementById('modalProductImage');
     modalImage.onerror = () => { modalImage.onerror = null; modalImage.src = PRODUCT_PLACEHOLDER; };
-    modalImage.src = currentProduct.imageUrl || PRODUCT_PLACEHOLDER;
+    modalImage.src = resolveProductImage(currentProduct.imageUrl);
     modalImage.alt = currentProduct.name;
     const modalCategory = document.getElementById('modalProductCategory');
     modalCategory.textContent = currentProduct.category?.name || '';
@@ -149,13 +168,13 @@ async function openProductModal(productId) {
     // Render Sizes
     const sizesContainer = document.getElementById('modalSizes');
     let sizesHtml = '';
-    currentProduct.sizes.forEach((s, idx) => {
+    (currentProduct.sizes || []).forEach((s, idx) => {
       const extraText = s.extraPrice > 0 ? ` (+${formatVND(s.extraPrice)})` : '';
       sizesHtml += `
         <div class="option-item">
           <label>
-            <input type="radio" name="productSize" value="${s.sizeName}" data-price="${s.extraPrice}" ${idx === 0 ? 'checked' : ''} onchange="updateModalPrice()">
-            <span>Size ${s.sizeName}${extraText}</span>
+            <input type="radio" name="productSize" value="${escapeHtml(s.sizeName)}" data-price="${s.extraPrice}" ${idx === 0 ? 'checked' : ''} onchange="updateModalPrice()">
+            <span>Size ${escapeHtml(s.sizeName)}${extraText}</span>
           </label>
         </div>
       `;
@@ -169,8 +188,8 @@ async function openProductModal(productId) {
       toppingsHtml += `
         <div class="option-item">
           <label>
-            <input type="checkbox" name="productTopping" value="${t.name}" data-price="${t.price}" onchange="updateModalPrice()">
-            <span>${t.name} (+${formatVND(t.price)})</span>
+            <input type="checkbox" name="productTopping" value="${escapeHtml(t.name)}" data-price="${t.price}" onchange="updateModalPrice()">
+            <span>${escapeHtml(t.name)} (+${formatVND(t.price)})</span>
           </label>
         </div>
       `;
@@ -192,14 +211,14 @@ async function openProductModal(productId) {
     modal.classList.add('active');
     modal.querySelector('.modal-close')?.focus();
   } catch (err) {
-    alert('Không thể tải chi tiết sản phẩm!');
+    showToast('Không thể tải chi tiết sản phẩm!', 'error');
   }
 }
 
 function renderProductSpecs(product) {
   const sizes = (product.sizes || [])
-    .map(s => s.extraPrice > 0 ? `${s.sizeName} (+${formatVND(s.extraPrice)})` : s.sizeName)
-    .join(', ');
+      .map(s => s.extraPrice > 0 ? `${s.sizeName} (+${formatVND(s.extraPrice)})` : s.sizeName)
+      .join(', ');
   const rows = [
     ['Danh mục', product.category?.name],
     ['Kích cỡ', sizes]
@@ -243,13 +262,11 @@ function updateModalPrice() {
 
   let unitPrice = currentProduct.basePrice;
 
-  // Selected Size
   const selectedSizeRadio = document.querySelector('input[name="productSize"]:checked');
   if (selectedSizeRadio) {
     unitPrice += parseFloat(selectedSizeRadio.dataset.price || 0);
   }
 
-  // Selected Toppings
   document.querySelectorAll('input[name="productTopping"]:checked').forEach(cb => {
     unitPrice += parseFloat(cb.dataset.price || 0);
   });
@@ -333,13 +350,13 @@ function renderCartDrawer() {
       item.sugarLevel,
       item.toppings && item.toppings.length > 0 ? `Topping: ${item.toppings.join(', ')}` : null,
       item.note ? `Ghi chú: ${item.note}` : null
-    ].filter(Boolean).join(' | ');
+    ].filter(Boolean).map(escapeHtml).join(' | ');
 
     html += `
       <div class="cart-item">
         <div>
-          <div class="cart-item-name">${item.productName}</div>
-          <div class="cart-item-sub">SL: <input class="cart-quantity" type="number" min="1" value="${item.quantity}" onchange="updateCartItemQuantity(${index}, this.value)" aria-label="Số lượng ${item.productName}"> | ${opts}</div>
+          <div class="cart-item-name">${escapeHtml(item.productName)}</div>
+          <div class="cart-item-sub">SL: <input class="cart-quantity" type="number" min="1" value="${item.quantity}" onchange="updateCartItemQuantity(${index}, this.value)" aria-label="Số lượng ${escapeHtml(item.productName)}"> | ${opts}</div>
           <div class="cart-item-price">${formatVND(item.subtotal)}</div>
         </div>
         <button style="color:red; border:none; background:none; cursor:pointer; font-weight:bold;" onclick="removeFromCart(${index});">Xóa</button>
@@ -352,8 +369,8 @@ function renderCartDrawer() {
   const progress = CartManager.getShippingProgress();
   const shippingMessage = document.getElementById('shippingProgress');
   if (shippingMessage) shippingMessage.textContent = progress.free
-    ? 'Bạn được miễn phí giao hàng.'
-    : `Mua thêm ${formatVND(progress.remaining)} để được miễn phí giao hàng.`;
+      ? 'Bạn được miễn phí giao hàng.'
+      : `Mua thêm ${formatVND(progress.remaining)} để được miễn phí giao hàng.`;
 }
 
 function updateCartItemQuantity(index, quantity) {

@@ -3,113 +3,322 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Trạng Thái Đơn Hàng - Mộc Nhiên Coffee</title>
+  <title>Trạng Thái & Tra Cứu Đơn Hàng - Mộc Nhiên Coffee</title>
   <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Đồng bộ thanh Header giống các trang khác */
+    .header-container {
+      flex-wrap: nowrap;
+      gap: 16px;
+    }
+    .brand-name,
+    .nav-link,
+    #navAuthGroup a,
+    #navAuthGroup span,
+    #navAuthGroup button {
+      white-space: nowrap;
+    }
+    #navAuthGroup a[href="my-orders.html"] {
+      color: #fff8ee !important;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    #navAuthGroup a[href="my-orders.html"]:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+    #navAuthGroup a[href="admin.html"] {
+      color: #ffd166 !important;
+      font-weight: 700;
+    }
+    #navAuthGroup span {
+      color: #ffffff !important;
+      font-size: 13px !important;
+    }
+    #navAuthGroup button {
+      color: #ffffff !important;
+      background: rgba(255, 255, 255, 0.12) !important;
+      border: 1px solid rgba(255, 255, 255, 0.45) !important;
+      border-radius: 6px !important;
+      padding: 5px 10px !important;
+    }
+
+    /* Thẻ chính */
+    .status-card {
+      background: #fff;
+      padding: 36px 32px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      border-top: 4px solid var(--primary-red);
+      margin-top: 28px;
+    }
+    .status-hero-icon {
+      font-size: 54px;
+      margin-bottom: 10px;
+      line-height: 1;
+    }
+    .status-title {
+      color: var(--primary-red);
+      margin-bottom: 8px;
+      font-size: 24px;
+    }
+    .status-subtitle {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Form tra cứu nhanh */
+    .lookup-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 22px 0 8px;
+      padding: 14px;
+      background: #faf9f7;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+    }
+    .lookup-form input {
+      flex: 1;
+      min-width: 170px;
+      padding: 9px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .lookup-form button {
+      padding: 9px 18px;
+      background: var(--primary-red);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .lookup-form button:hover {
+      opacity: 0.92;
+    }
+
+    /* Khung chi tiết đơn */
+    .order-details-box {
+      background: var(--bg-cream);
+      padding: 22px;
+      border-radius: 10px;
+      border: 1px solid #f0e4d4;
+      margin: 22px 0;
+      text-align: left;
+    }
+    .order-details-box p {
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #fff3cd;
+      color: #856404;
+    }
+    .status-pill.done {
+      background: #d4edda;
+      color: #155724;
+    }
+    .status-pill.cancel {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    .status-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .btn-secondary-link {
+      display: inline-block;
+      padding: 11px 22px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: #fff;
+      color: var(--text-dark);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .btn-secondary-link:hover {
+      border-color: var(--primary-red);
+      color: var(--primary-red);
+    }
+  </style>
 </head>
 <body>
 
-  <!-- Header -->
-  <header class="header">
-    <div class="header-container">
-      <a href="index.html" class="logo-section">
-        <div class="logo-icon">H</div>
-        <span class="brand-name">Mộc Nhiên Coffee</span>
-      </a>
+<!-- Header -->
+<header class="header">
+  <div class="header-container">
+    <a href="index.html" class="logo-section">
+      <div class="logo-icon">H</div>
+      <span class="brand-name">Mộc Nhiên Coffee</span>
+    </a>
 
-      <nav class="nav-links">
-        <a href="index.html" class="nav-link">Quay lại Trang Chủ</a>
-      </nav>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-link">Thực đơn</a>
+      <a href="order-status.html" class="nav-link">Tra cứu đơn</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container" style="max-width: 740px; text-align: center;">
+  <div class="status-card">
+    <div class="status-hero-icon" id="statusHeroIcon">📦</div>
+    <h2 class="status-title" id="statusPageTitle">Tra Cứu Trạng Thái Đơn Hàng</h2>
+    <p class="status-subtitle" id="statusPageSubtitle">Nhập mã đơn hàng và số điện thoại đặt hàng để kiểm tra tiến độ xử lý.</p>
+
+    <form class="lookup-form" id="lookupOrderForm">
+      <input type="text" id="lookupCodeInput" placeholder="Mã đơn (VD: ORD-...)" required>
+      <input type="tel" id="lookupPhoneInput" placeholder="Số điện thoại đặt hàng" required>
+      <button type="submit">Tra cứu</button>
+    </form>
+
+    <div class="order-details-box" id="orderDetailsCard" hidden>
+      <p>Đang tải thông tin đơn hàng...</p>
     </div>
-  </header>
 
-  <main class="container" style="max-width:700px; text-align:center;">
-    <div style="background:#fff; padding:40px; border-radius:12px; box-shadow:var(--shadow); margin-top:20px;">
-      <div style="font-size:60px; color:#28a745; margin-bottom:10px;">🎉</div>
-      <h2 style="color:var(--primary-red); margin-bottom:10px;">Đặt Hàng Thành Công!</h2>
-      <p style="color:var(--text-muted);">Cảm ơn bạn đã lựa chọn Mộc Nhiên Coffee. Đơn hàng của bạn đang được xử lý.</p>
-
-      <div style="background:var(--bg-cream); padding:20px; border-radius:8px; margin:24px 0; text-align:left;" id="orderDetailsCard">
-        <p>Đang tải thông tin đơn hàng...</p>
-      </div>
-
-      <a href="index.html">
-        <button class="btn-add" style="padding:12px 24px; font-size:16px;">Tiếp Tục Đặt Món</button>
+    <div class="status-actions">
+      <a href="index.html" style="text-decoration:none;">
+        <button type="button" class="btn-add" style="padding:12px 24px; font-size:15px;">☕ Tiếp Tục Đặt Món</button>
       </a>
+      <a href="my-orders.html" class="btn-secondary-link">📋 Đơn hàng của tôi</a>
     </div>
-  </main>
+  </div>
+</main>
 
-  <script src="js/api.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', async () => {
-      const urlParams = new URLSearchParams(window.location.search);
-      const orderCode = urlParams.get('code');
-      const phone = urlParams.get('phone') || window.prompt('Nhập số điện thoại đặt hàng để tra cứu:');
+<footer class="footer" style="margin-top: 48px;">
+  <p>© 2026 Mộc Nhiên Coffee Project - Đồ án Thực tập cơ sở ngành</p>
+</footer>
 
-      const card = document.getElementById('orderDetailsCard');
-      if (!orderCode) {
-        card.innerHTML = '<p style="color:red">Không tìm thấy mã đơn hàng!</p>';
-        return;
-      }
+<script src="js/api.js"></script>
+<script>
+  function safeText(value) {
+    return typeof escapeHtml === 'function' ? escapeHtml(value ?? '') : String(value ?? '');
+  }
 
-      try {
-        const order = await fetchAPI(`/orders/${orderCode}?phone=${encodeURIComponent(phone || '')}`);
-        let itemsHtml = '';
-        order.items.forEach(i => {
-          const opts = [
-            `Size ${i.sizeName}`,
-            i.iceLevel,
-            i.sugarLevel,
-            i.toppings ? `Topping: ${i.toppings}` : null,
-            i.note ? `Ghi chú: ${i.note}` : null
-          ].filter(Boolean).join(' | ');
+  function pillClass(status) {
+    if (status === 'COMPLETED' || status === 'ACCEPTED') return 'status-pill done';
+    if (status === 'CANCELLED' || status === 'REJECTED' || status === 'WITHDRAWN') return 'status-pill cancel';
+    return 'status-pill';
+  }
 
-          itemsHtml += `
-            <li style="margin-bottom:8px;">
-              <strong>${i.productName || (i.product ? i.product.name : 'Sản phẩm')}</strong> x ${i.quantity} - <span style="color:var(--primary-red); font-weight:bold;">${formatVND(i.subtotal)}</span>
-              <div style="font-size:12px; color:var(--text-muted);">${opts}</div>
+  async function fetchAndRenderOrder(orderCode, phone, isNewOrder = false) {
+    const card = document.getElementById('orderDetailsCard');
+    card.hidden = false;
+    card.innerHTML = '<p>Đang tải thông tin đơn hàng...</p>';
+
+    if (isNewOrder) {
+      document.getElementById('statusHeroIcon').textContent = '🎉';
+      document.getElementById('statusPageTitle').textContent = 'Đặt Hàng Thành Công!';
+      document.getElementById('statusPageSubtitle').textContent = 'Cảm ơn bạn đã lựa chọn Mộc Nhiên Coffee. Đơn hàng của bạn đang được xử lý.';
+    } else {
+      document.getElementById('statusHeroIcon').textContent = '📦';
+      document.getElementById('statusPageTitle').textContent = 'Thông Tin Đơn Hàng';
+      document.getElementById('statusPageSubtitle').textContent = 'Chi tiết trạng thái xét duyệt và giao hàng của đơn đã đặt.';
+    }
+
+    try {
+      const query = phone ? `?phone=${encodeURIComponent(phone)}` : '';
+      const order = await fetchAPI(`/orders/${encodeURIComponent(orderCode)}${query}`);
+      let itemsHtml = '';
+      (order.items || []).forEach(i => {
+        const opts = [
+          `Size ${i.sizeName}`,
+          i.iceLevel,
+          i.sugarLevel,
+          i.toppings ? `Topping: ${i.toppings}` : null,
+          i.note ? `Ghi chú: ${i.note}` : null
+        ].filter(Boolean).map(safeText).join(' | ');
+
+        const itemName = safeText(i.productName || (i.product ? i.product.name : 'Sản phẩm'));
+        itemsHtml += `
+            <li style="margin-bottom:10px;">
+              <strong>${itemName}</strong> × ${i.quantity} - <span style="color:var(--primary-red); font-weight:bold;">${formatVND(i.subtotal)}</span>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${opts}</div>
             </li>
           `;
-        });
+      });
 
-        const couponText = order.couponCode ? `<p><strong>Mã giảm giá:</strong> ${order.couponCode} (-${formatVND(order.discountAmount || 0)})</p>` : '';
+      const couponText = order.couponCode
+              ? `<p><strong>Mã giảm giá:</strong> ${safeText(order.couponCode)} (-${formatVND(order.discountAmount || 0)})</p>`
+              : '';
 
-        card.innerHTML = `
-          <h3 style="color:var(--primary-red); margin-bottom:12px;">Mã Đơn: ${order.orderCode}</h3>
-          <p><strong>Người nhận:</strong> ${order.customerName} (${order.customerPhone})</p>
-          <p><strong>Địa chỉ:</strong> ${order.deliveryAddress}</p>
-          <p><strong>Xét duyệt:</strong> <span style="font-weight:bold; color:var(--primary-red);">${formatApprovalStatus(order.approvalStatus)}</span></p>
-          <p><strong>Thực hiện đơn:</strong> <span style="font-weight:bold; color:var(--primary-red);">${formatFulfillmentStatus(order.fulfillmentStatus)}</span></p>
+      card.innerHTML = `
+          <h3 style="color:var(--primary-red); margin-bottom:14px;">Mã Đơn: ${safeText(order.orderCode)}</h3>
+          <p><strong>Người nhận:</strong> ${safeText(order.customerName)} (${safeText(order.customerPhone)})</p>
+          <p><strong>Địa chỉ:</strong> ${safeText(order.deliveryAddress)}</p>
+          <p><strong>Xét duyệt:</strong> <span class="${pillClass(order.approvalStatus)}">${safeText(formatApprovalStatus(order.approvalStatus))}</span></p>
+          <p><strong>Thực hiện đơn:</strong> <span class="${pillClass(order.fulfillmentStatus)}">${safeText(formatFulfillmentStatus(order.fulfillmentStatus))}</span></p>
+          <hr style="margin:14px 0; border:none; border-top:1px dashed var(--border-color)">
           <p><strong>Tạm tính:</strong> ${formatVND(order.subtotal)}</p>
           ${couponText}
           <p><strong>Phí giao hàng:</strong> ${order.shippingFee === 0 ? 'Miễn phí' : formatVND(order.shippingFee)}</p>
           <p><strong>Tổng thanh toán:</strong> <span style="font-weight:bold; color:var(--primary-red); font-size:18px;">${formatVND(order.totalAmount)}</span></p>
-          <hr style="margin:12px 0; border:none; border-top:1px dashed var(--border-color)">
+          <hr style="margin:14px 0; border:none; border-top:1px dashed var(--border-color)">
           <p><strong>Danh sách món:</strong></p>
-          <ul style="padding-left:20px; margin-top:6px;">${itemsHtml}</ul>
+          <ul style="padding-left:20px; margin-top:8px;">${itemsHtml}</ul>
         `;
-      } catch (err) {
-        card.innerHTML = `<p style="color:red">Lỗi tải thông tin đơn hàng (${orderCode}). Vui lòng kiểm tra lại Backend!</p>`;
-      }
-    });
-
-    function formatApprovalStatus(status) {
-      return ({
-        PENDING: 'Chờ duyệt',
-        ACCEPTED: 'Đã chấp nhận',
-        REJECTED: 'Đã từ chối',
-        WITHDRAWN: 'Đã rút'
-      })[status] || status || 'Chưa có';
+    } catch (err) {
+      card.innerHTML = `<p style="color:#b02a37; font-weight:600;">Không tìm thấy đơn hàng (${safeText(orderCode)}) hoặc số điện thoại chưa khớp. Vui lòng kiểm tra lại!</p>`;
     }
+  }
 
-    function formatFulfillmentStatus(status) {
-      return ({
-        NOT_STARTED: 'Chưa chuẩn bị',
-        PREPARING: 'Đang chuẩn bị',
-        DELIVERING: 'Đang giao hàng',
-        COMPLETED: 'Hoàn thành',
-        CANCELLED: 'Đã hủy'
-      })[status] || status || 'Chưa có';
+  document.getElementById('lookupOrderForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const code = document.getElementById('lookupCodeInput').value.trim();
+    const phone = document.getElementById('lookupPhoneInput').value.trim();
+    if (!code) return;
+
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.set('code', code);
+    if (phone) nextUrl.searchParams.set('phone', phone);
+    window.history.replaceState({}, '', nextUrl);
+
+    fetchAndRenderOrder(code, phone, false);
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const orderCode = urlParams.get('code');
+    const phone = urlParams.get('phone') || '';
+
+    if (orderCode) {
+      document.getElementById('lookupCodeInput').value = orderCode;
+      document.getElementById('lookupPhoneInput').value = phone;
+      fetchAndRenderOrder(orderCode, phone, true);
     }
-  </script>
+  });
+
+  function formatApprovalStatus(status) {
+    return ({
+      PENDING: 'Chờ duyệt',
+      ACCEPTED: 'Đã chấp nhận',
+      REJECTED: 'Đã từ chối',
+      WITHDRAWN: 'Đã rút'
+    })[status] || status || 'Chưa có';
+  }
+
+  function formatFulfillmentStatus(status) {
+    return ({
+      NOT_STARTED: 'Chưa chuẩn bị',
+      PREPARING: 'Đang chuẩn bị',
+      DELIVERING: 'Đang giao hàng',
+      COMPLETED: 'Hoàn thành',
+      CANCELLED: 'Đã hủy'
+    })[status] || status || 'Chưa có';
+  }
+</script>
 </body>
 </html>
