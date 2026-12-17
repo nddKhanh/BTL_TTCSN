@@ -21,25 +21,17 @@ import java.util.Base64;
 @Transactional
 public class AccountLifecycleService {
 
-    // Tao bo sinh token ngau nhien co do an toan cao
+    // Bộ sinh token ngẫu nhiên có độ an toàn cao
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    // Repository quan ly cac token xac thuc tai khoan
+    // Các repository và service cần thiết
     private final AuthTokenRepository tokens;
-
-    // Repository quan ly thong tin nguoi dung
     private final UserRepository users;
-
-    // Doi tuong gui email cho nguoi dung
     private final MailGateway mail;
-
-    // Doi tuong ma hoa mat khau
     private final PasswordEncoder encoder;
-
-    // Repository quan ly cac phien dang nhap
     private final RefreshSessionRepository refreshSessions;
 
-    // Khoi tao cac doi tuong can thiet cho service
+    // Constructor injection
     public AccountLifecycleService(
             AuthTokenRepository tokens,
             UserRepository users,
@@ -54,19 +46,19 @@ public class AccountLifecycleService {
         this.refreshSessions = refreshSessions;
     }
 
-    // Tao va gui token xac minh email cho nguoi dung
+    // Tạo và gửi token xác minh email
     public void issueVerification(AppUser user) {
 
-        // Xoa token xac minh cu cua nguoi dung neu co
+        // Xóa token xác minh cũ của người dùng
         tokens.deleteByUserIdAndPurpose(
                 user.getId(),
                 AuthToken.TokenPurpose.EMAIL_VERIFICATION
         );
 
-        // Tao token moi
+        // Tạo token mới
         String rawToken = randomToken();
 
-        // Ma hoa token va luu vao co so du lieu
+        // Mã hóa token và lưu vào cơ sở dữ liệu
         AuthToken verificationToken = AuthToken.builder()
                 .user(user)
                 .purpose(AuthToken.TokenPurpose.EMAIL_VERIFICATION)
@@ -76,54 +68,54 @@ public class AccountLifecycleService {
 
         tokens.save(verificationToken);
 
-        // Gui token xac minh den email nguoi dung
+        // Gửi token xác minh đến email người dùng
         String subject = "Xác minh tài khoản Mộc Nhiên";
         String content = "Mã xác minh: " + rawToken;
 
         mail.send(user.getEmail(), subject, content);
     }
 
-    // Xac minh email va kich hoat tai khoan
+    // Xác minh email và kích hoạt tài khoản
     public void verifyEmail(String rawToken) {
 
-        // Kiem tra token co hop le va con han su dung khong
+        // Kiểm tra token có hợp lệ và còn hạn sử dụng
         AuthToken verificationToken = validToken(
                 rawToken,
                 AuthToken.TokenPurpose.EMAIL_VERIFICATION
         );
 
-        // Danh dau token da duoc su dung
+        // Đánh dấu token đã được sử dụng
         verificationToken.setUsedAt(LocalDateTime.now());
 
-        // Lay thong tin nguoi dung tu token
+        // Lấy thông tin người dùng từ token
         AppUser user = verificationToken.getUser();
 
-        // Cap nhat trang thai xac minh email
+        // Cập nhật trạng thái xác minh email
         user.setEmailVerified(true);
 
-        // Chuyen trang thai tai khoan sang ACTIVE
+        // Kích hoạt tài khoản
         user.setAccountStatus(AccountStatus.ACTIVE);
 
-        // Luu thong tin nguoi dung vao co so du lieu
+        // Lưu thông tin người dùng
         users.save(user);
     }
 
-    // Gui yeu cau dat lai mat khau qua email
+    // Gửi yêu cầu đặt lại mật khẩu qua email
     public void requestPasswordReset(String email) {
 
-        // Tim tai khoan theo email, khong phan biet chu hoa va chu thuong
+        // Tìm tài khoản theo email, không phân biệt chữ hoa và chữ thường
         users.findByEmailIgnoreCase(email.trim()).ifPresent(user -> {
 
-            // Xoa cac token dat lai mat khau cu
+            // Xóa các token đặt lại mật khẩu cũ
             tokens.deleteByUserIdAndPurpose(
                     user.getId(),
                     AuthToken.TokenPurpose.PASSWORD_RESET
             );
 
-            // Tao token moi de dat lai mat khau
+            // Tạo token mới để đặt lại mật khẩu
             String rawToken = randomToken();
 
-            // Ma hoa token va luu vao co so du lieu
+            // Mã hóa token và lưu vào cơ sở dữ liệu
             AuthToken resetToken = AuthToken.builder()
                     .user(user)
                     .purpose(AuthToken.TokenPurpose.PASSWORD_RESET)
@@ -133,7 +125,7 @@ public class AccountLifecycleService {
 
             tokens.save(resetToken);
 
-            // Gui token dat lai mat khau den email
+            // Gửi token đặt lại mật khẩu đến email
             String subject = "Đặt lại mật khẩu Mộc Nhiên";
             String content = "Mã đặt lại mật khẩu: " + rawToken;
 
@@ -141,44 +133,44 @@ public class AccountLifecycleService {
         });
     }
 
-    // Thay doi mat khau khi nguoi dung cung cap token hop le
+    // Thay đổi mật khẩu khi người dùng cung cấp token hợp lệ
     public void resetPassword(String rawToken, String newPassword) {
 
-        // Kiem tra token dat lai mat khau
+        // Kiểm tra token đặt lại mật khẩu
         AuthToken resetToken = validToken(
                 rawToken,
                 AuthToken.TokenPurpose.PASSWORD_RESET
         );
 
-        // Danh dau token da duoc su dung
+        // Đánh dấu token đã được sử dụng
         resetToken.setUsedAt(LocalDateTime.now());
 
-        // Lay thong tin tai khoan can thay doi mat khau
+        // Lấy thông tin tài khoản cần thay đổi mật khẩu
         AppUser user = resetToken.getUser();
 
-        // Ma hoa mat khau moi truoc khi luu
+        // Mã hóa mật khẩu mới trước khi lưu
         String encodedPassword = encoder.encode(newPassword);
 
         user.setPasswordHash(encodedPassword);
 
-        // Cap nhat thoi gian thay doi mat khau
+        // Cập nhật thời gian thay đổi mật khẩu
         user.setPasswordChangedAt(LocalDateTime.now());
 
-        // Tim tat ca phien dang nhap chua bi thu hoi cua nguoi dung
+        // Tìm tất cả phiên đăng nhập chưa bị thu hồi
         refreshSessions.findAllByUserIdAndRevokedAtIsNull(user.getId())
                 .forEach(session -> {
 
-                    // Thu hoi cac phien dang nhap cu
+                    // Thu hồi các phiên đăng nhập cũ
                     session.setRevokedAt(LocalDateTime.now());
                 });
     }
 
-    // Kiem tra token theo gia tri va muc dich su dung
+    // Kiểm tra token theo giá trị và mục đích sử dụng
     private AuthToken validToken(
             String rawToken,
             AuthToken.TokenPurpose purpose) {
 
-        // Ma hoa token nhan duoc va tim trong co so du lieu
+        // Mã hóa token nhận được và tìm trong cơ sở dữ liệu
         AuthToken token = tokens.findByTokenHashAndPurpose(
                 RefreshSessionService.hash(rawToken),
                 purpose
@@ -186,14 +178,14 @@ public class AccountLifecycleService {
                 new IllegalArgumentException("Token không hợp lệ")
         );
 
-        // Kiem tra token da duoc su dung hay chua
+        // Kiểm tra token đã được sử dụng hay chưa
         if (token.getUsedAt() != null) {
             throw new IllegalArgumentException(
                     "Token đã hết hạn hoặc được sử dụng"
             );
         }
 
-        // Kiem tra thoi gian het han cua token
+        // Kiểm tra thời gian hết hạn của token
         if (!token.getExpiresAt().isAfter(LocalDateTime.now())) {
             throw new IllegalArgumentException(
                     "Token đã hết hạn hoặc được sử dụng"
@@ -203,16 +195,16 @@ public class AccountLifecycleService {
         return token;
     }
 
-    // Tao chuoi token ngau nhien de xac thuc tai khoan
+    // Tạo chuỗi token ngẫu nhiên để xác thực tài khoản
     private static String randomToken() {
 
-        // Tao mang byte co do dai 32 byte
+        // Tạo mảng byte có độ dài 32 byte
         byte[] bytes = new byte[32];
 
-        // Sinh cac byte ngau nhien
+        // Sinh các byte ngẫu nhiên
         RANDOM.nextBytes(bytes);
 
-        // Chuyen mang byte thanh chuoi Base64 URL-safe
+        // Chuyển mảng byte thành chuỗi Base64 URL-safe
         String token = Base64.getUrlEncoder()
                 .withoutPadding()
                 .encodeToString(bytes);
